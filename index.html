@@ -601,6 +601,14 @@ body:has(#checkin:not([hidden]))::before{content:"";position:fixed;inset:0;z-ind
 @keyframes sunp{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){body:has(#checkin:not([hidden]))::before{animation:none;opacity:.85}}
 
+/* Reps: ember atmosphere (glow from below + rising embers) */
+body:has(#today:not([hidden])){background:radial-gradient(100vmax 70vmax at 50% 104%,color-mix(in srgb,var(--acc) 42%,transparent),color-mix(in srgb,var(--acc) 14%,transparent) 45%,transparent 75%) fixed,linear-gradient(180deg,color-mix(in srgb,#5a6a7a 16%,var(--bg)),var(--bg) 55%) fixed,var(--bg)}
+#embers{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;display:none}
+body:has(#today:not([hidden])) #embers{display:block}
+#embers i{position:absolute;bottom:-12px;border-radius:50%;background:color-mix(in srgb,var(--acc) 70%,#ffd27a);box-shadow:0 0 6px color-mix(in srgb,var(--acc) 80%,transparent);opacity:0;animation:emb linear infinite}
+@keyframes emb{0%{transform:translate(0,0);opacity:0}12%{opacity:var(--o)}70%{opacity:calc(var(--o)*.6)}100%{transform:translate(var(--dx),-78vh);opacity:0}}
+@media (prefers-reduced-motion:reduce){#embers{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -2263,6 +2271,12 @@ window.addEventListener('load',()=>setTimeout(()=>window.scrollTo(0,0),0));
 }
 
 render();if(!DEMO)boot();
+
+// Reps ember particles (drawn once; CSS shows them only on Reps)
+(()=>{const e=document.createElement('div');e.id='embers';e.setAttribute('aria-hidden','true');let h='';
+for(let k=0;k<34;k++){const s=(2+Math.random()*3).toFixed(1),d=(8+Math.random()*9).toFixed(1);
+h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${s}px;height:${s}px;--o:${(.35+Math.random()*.55).toFixed(2)};--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${d}s;animation-delay:-${(Math.random()*d).toFixed(1)}s"></i>`}
+e.innerHTML=h;document.body.prepend(e)})();
 
 </script>
 
