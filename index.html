@@ -624,11 +624,10 @@ nav.tabs button[aria-selected=true] .tx{max-width:96px;opacity:1;margin-left:8px
 /* Turnarounds shine (SVG blur glow works on iPhone; CSS drop-shadow on SVG shapes does not) */
 #chain .tgh{opacity:0;animation:tgh 2.4s ease-in-out infinite}
 @keyframes tgh{0%,100%{opacity:.45}50%{opacity:1}}
-.tad{animation:tadb 2.4s ease-in-out infinite}
 @keyframes tadb{0%,100%{box-shadow:0 0 0 0 rgba(255,194,77,0);border-color:rgba(255,194,77,.5)}50%{box-shadow:0 0 18px 1px rgba(255,194,77,.35);border-color:rgba(255,194,77,.9)}}
 .tad>b{animation:tnum 2.4s ease-in-out infinite}
 @keyframes tnum{0%,100%{text-shadow:0 0 8px rgba(255,194,77,.45)}50%{text-shadow:0 0 14px rgba(255,194,77,.95),0 0 32px rgba(255,170,40,.6)}}
-@media (prefers-reduced-motion:reduce){#chain .tgh{animation:none;opacity:.8}.tad,.tad>b{animation:none}.tad>b{text-shadow:0 0 12px rgba(255,194,77,.8)}}
+@media (prefers-reduced-motion:reduce){#chain .tgh{animation:none;opacity:.8}.tad>b{animation:none}.tad>b{text-shadow:0 0 12px rgba(255,194,77,.8)}}
 /* Tab bar steadiness on iPhone: own layer for the bar, no blur layer in the Reps header card */
 nav.tabs{-webkit-transform:translateZ(0);transform:translateZ(0)}
 .hcard{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.065)}
@@ -1018,7 +1017,7 @@ function renderChain(){
   for(let i=0;i<28;i++){const d=addD(st,i),k=dayKind(d),r=Math.floor(i/7),c=i%7,x=6+c*gx+(r%2?14:0),y=10+r*34;
     const col={T:'#ffc24d',G:'var(--acc)',R:'#a24a2a',M:'#4a5163',o:'#2c3038',p:'var(--acc2)',f:'#1f2229',L:'#5f8fbf',N:'#e04848'}[k];
     const extra=k==='M'?'stroke-dasharray="4 4"':k==='p'?'stroke-dasharray="2 4"':'';
-    if(k==='T')g+=`<rect class="tgh" style="animation-delay:${(i*.035).toFixed(3)}s" x="${x}" y="${y}" width="${W}" height="${H}" rx="12" fill="none" stroke="#ffc24d" stroke-width="7" filter="url(#gGlow)"/>`;
+    if(k==='T')g+=`<rect class="tgh" x="${x}" y="${y}" width="${W}" height="${H}" rx="12" fill="none" stroke="#ffc24d" stroke-width="7" filter="url(#gGlow)"/>`;
     h+=`<rect class="lk${k==='T'?' tg':''}" style="animation-delay:${(i*.035).toFixed(3)}s" x="${x}" y="${y}" width="${W}" height="${H}" rx="12" fill="${k==='T'?'#4a3410':'none'}" stroke="${col}" stroke-width="${k==='T'?4:k==='o'||k==='f'?1.5:3.5}" ${extra}><title>${esc(fmtD(d))}: ${({T:'Turnaround',G:'Good day',R:'Active rest',M:'Missed',o:'Off day',p:'Today',f:'',L:'Life happened',N:'No show'})[k]}</title></rect>`;}
   $('chain').innerHTML=`<defs><filter id="gGlow" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="4.5"/></filter></defs>`+g+h;
 }
