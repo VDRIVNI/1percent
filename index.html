@@ -567,6 +567,13 @@ body:has(#checkin:not([hidden])){background:radial-gradient(22vmax 22vmax at 100
  100%{transform:translateY(0) scale(1) rotate(0)}}
 @keyframes spBurst{0%{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1) rotate(200deg)}}
 @media (prefers-reduced-motion:reduce){.spop.go{transform:none}}
+/* Log mindfulness button + warm Mindset celebration */
+#checkin .mlog{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:18px;border-radius:18px;background:#f4b38a;color:#3a1d0e;border:0;font-size:18px;font-weight:600}
+#checkin .mlog.done{background:transparent;border:1.5px solid #f4b38a;color:#f8cfb0}
+.cel.mind{--acc:#f4b38a;background:radial-gradient(60vmax 50vmax at 100% 0%,rgba(255,214,110,.28),transparent 70%),radial-gradient(70vmax 60vmax at 10% 100%,rgba(240,130,150,.16),transparent 70%),#18141a;font-family:Newsreader,Georgia,serif}
+.cel.mind .ic{background:#f4b38a;color:#3a1d0e}
+.cel.mind #celT{font-weight:500}
+.cel.mind .pri{background:#f4b38a;color:#3a1d0e}
 
 </style>
 </head>
@@ -689,6 +696,8 @@ body:has(#checkin:not([hidden])){background:radial-gradient(22vmax 22vmax at 100
   <details class="rz jz" id="cJW"><summary class="rzh"><span>✎</span>Journal entry<i class="car2" aria-hidden="true">›</i></summary>
     <textarea id="cJ" rows="5" placeholder="What was your 1% today?" aria-label="Journal entry"></textarea>
   </details>
+  <button class="mlog" id="mLog"><span aria-hidden="true">✓</span> <span id="mLogT">Log mindfulness</span></button>
+  <p class="small mute" id="mLogS" style="text-align:center;margin:8px 0 0"></p>
 </section>
 
 <section class="wrap" id="body" hidden>
@@ -1226,6 +1235,7 @@ function victory(){
   if(!v)[0,120,240,480,560].forEach(t=>setTimeout(hapTick,t));
 }
 function celebrate(s){
+  $('cel').classList.remove('mind');
   const st=streak(),sk=s.ex.filter(e=>e.st==='sk').length;
   $('celT').textContent=s.life?'Life day logged':s.rest?'Rest day logged':'Day complete';
   const dur=!s.rest&&s.start&&s.end;$('celD').hidden=!dur;if(dur)$('celD').textContent=fmtDur(s.end-s.start)+' workout · '+fmtClock(s.start)+' – '+fmtClock(s.end);
@@ -1815,13 +1825,13 @@ function recapScore(c){
 function recapCheck(c){
   if(c.vic)return;const r=recapScore(c);
   if(r.answered>=4&&r.pos/r.n>=.8){c.vic=true;items[c.id]=c;put(c,true);
-    $('celT').textContent=isGolden(T)?'Golden day':'Great day';$('celS').textContent=`${r.pos} of ${r.n} positive in your Mindset`;
+    $('cel').classList.remove('mind');$('celD').hidden=true;$('celT').textContent=isGolden(T)?'Golden day':'Great day';$('celS').textContent=`${r.pos} of ${r.n} positive in your Mindset`;
     $('celQ').textContent=pick(["That's what 1% days look like.","Stack days like this and the mirror catches up.","Good choices, all day. Keep it rolling."]);
     const el=$('cel');el.classList.remove('go');void el.offsetWidth;el.classList.add('op','go');setTimeout(victory,1000);setTimeout(()=>$('celX').focus(),1900);}
 }
 function setCI(patch,now){const wasT=isTurn(T);const c={...ci(),...patch};items[c.id]=c;renderCheck();if(!wasT&&isTurn(T))toast('Turnaround day. Rough day, you showed up anyway. Strong link.');try{recapCheck(c)}catch(e){};clearTimeout(ciT);ciT=setTimeout(()=>put(c,true),now?0:600)}
 function renderCheck(){
-  const c=ci();
+  const c=ci();try{mLogDraw()}catch(e){}
   const seg=(el,arr,key,base)=>{$(el).innerHTML=arr.map((t,i)=>`<button data-k="${key}" data-v="${i+base}" aria-pressed="${c[key]===i+base}">${base?(i+1)+' · ':''}${t}</button>`).join('')};
   seg('cWake',['Tired','Okay','Ready'],'wake',0);seg('cWork',['Day off','Fell behind','Got it done','Crushed it'],'work',0);$('cOnW').hidden=!(c.work>=1);if(c.work>=1)seg('cOn',['Yes','No'],'ontime',0);
   seg('cMood',MOOD,'mood',1);seg('cStress',STRESS,'stress',1);
@@ -1865,6 +1875,21 @@ $('hPaste').addEventListener('click',async()=>{
 $('cLearnN').addEventListener('input',e=>{setCI({learnN:e.target.value,learn:ci().learn||!!e.target.value})});
 $('cJ').addEventListener('input',e=>setCI({j:e.target.value}));
 $('cJW').addEventListener('toggle',()=>{if($('cJW').open)setTimeout(()=>$('cJ').focus(),60)});
+
+/* ---------- Log mindfulness: ends the Mindset tab with its own warm 1% celebration ---------- */
+function mindStreak(){let n=0;for(let k=0;k<400;k++){const d=addD(T,-k),c=items['c-'+d];if(c&&c.mLog)n++;else if(k>0||!(c&&c.mLog)){if(k===0)continue;break}}return n}
+function mLogDraw(){const c=ci(),st=mindStreak();$('mLogT').textContent=c.mLog?'Mindfulness logged · see it again':'Log mindfulness';$('mLog').classList.toggle('done',!!c.mLog);
+  $('mLogS').textContent=st>1?st+' days in a row':c.mLog?'First day of your mindfulness streak':'Wrap up your day when you are done';}
+$('mLog').addEventListener('click',()=>{
+  const c=ci();if(!c.mLog){setCI({mLog:true,mAt:Date.now()},true)}
+  const c2=ci(),r=recapScore(c2),st=mindStreak();
+  $('celT').textContent='Mind right';
+  $('celD').hidden=false;$('celD').textContent=r.answered>=2?`${r.pos} of ${r.n} positive today`:'Day reflected';
+  $('celS').textContent=st>1?st+' days of checking in with yourself':'You checked in with yourself today';
+  $('celQ').textContent=pick(["A calm mind is part of the work.","You showed up for your head, not just your body.","Small check-ins add up to a steadier you.","Rest easy. Tomorrow is another 1%.","Notice it, name it, let it go. That's growth."]);
+  const el=$('cel');el.classList.add('mind');el.classList.remove('go');void el.offsetWidth;el.classList.add('op','go');setTimeout(victory,1000);setTimeout(()=>$('celX').focus(),1900);
+  mLogDraw();
+});
 
 </script>
 <script>
@@ -1925,7 +1950,7 @@ function renderSettings(focus){
   sg('water','💧','Water','Bottle size and daily goal',pdH('Bottles',`<div class="row" style="margin-top:10px"><div><label for="bSize">Bottle size</label><select id="bSize">${[16.9,20,24,32,40].map(v=>`<option value="${v}" ${v===bz?'selected':''}>${v} oz</option>`).join('')}</select></div>
     <div><label for="bGoal">Daily goal</label><select id="bGoal">${Array.from({length:12},(_,i)=>i+1).map(v=>`<option value="${v}" ${v===bg?'selected':''}>${v} bottles · ${Math.round(v*bz)} oz</option>`).join('')}</select></div></div>`))+
   sg('data','🔒','Share and backup','Friends, copy and restore your data',`
-   ${pdH('Share 1% with friends',`<div class="share">Share it from the Share menu on this page in Claude. Each friend who opens it gets their <b>own private log</b> and starts with the sample program. They can't see your workouts, weight or journal, and you can't see theirs. Friends need a Claude account to save their logs.</div>`)}
+   ${pdH('Share 1% with friends',window.claude?`<div class="share">Share it from the Share menu on this page in Claude. Each friend who opens it gets their <b>own private log</b> and starts with the sample program. They can't see your workouts, weight or journal, and you can't see theirs. Friends need a Claude account to save their logs.</div>`:`<div class="share">Send friends your link: <b>${esc(location.host+location.pathname)}</b>. They open it, add it to their Home Screen, and get their <b>own private log</b> on their phone. They can't see your workouts, weight or journal, and you can't see theirs. No account needed.</div>`)}
    ${pdH('Backup',`<button data-set="exp" style="width:100%;margin-top:10px">Copy all my data</button><p class="small mute" style="margin:6px 0 0">Copies everything as text you can paste into Notes or an email to keep a backup.</p>
     <details style="margin-top:14px"><summary class="small" style="color:var(--acc2);font-weight:600;cursor:pointer;min-height:36px;display:flex;align-items:center">Restore from a backup</summary>
      <textarea id="impT" rows="4" placeholder="Paste the backup text here" aria-label="Backup text" style="width:100%;margin-top:8px"></textarea>
