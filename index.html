@@ -72,34 +72,28 @@ header.top{border-bottom:2px dashed #3a3f48;padding-bottom:14px}
 #sync{font-size:11px;color:var(--mute);white-space:nowrap}
 .dtag{align-self:flex-start;font-size:12px;background:#3a2a12;color:var(--gold);padding:3px 8px;border-radius:6px;font-weight:600}
 .logo{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:34px;color:var(--acc);line-height:1}
-#splash{position:fixed;inset:0;z-index:100;background:#0b0c0f;cursor:pointer}
+/* opening animation "Flip": the orange icon turns into the dark one, then blurs into the app (fresh open only) */
+#splash{position:fixed;inset:0;z-index:100;background:#ff4d1f;cursor:pointer}
 #splash.gone{display:none}
-#splash .s-bar{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:var(--acc);transform:scaleX(0)}
-#splash .s-bg{position:absolute;inset:0;background:var(--acc);opacity:0;clip-path:circle(150% at 50% 50%)}
-#splash .s-logo{position:fixed;left:var(--lx);top:var(--ly);font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;font-size:var(--lf);line-height:1;color:#111317;transform-origin:0 0;transform:translate(var(--tx),var(--ty)) scale(var(--s));display:flex}
-#splash .d1,#splash .d2{display:inline-block;opacity:0}
-#splash .s-tag{position:absolute;left:0;right:0;top:var(--tt);text-align:center;font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;font-size:clamp(30px,9vw,44px);color:#111317;letter-spacing:1px}
-#splash .s-tag span{display:inline-block;opacity:0;transform:translateY(12px)}
-#splash.go{background:transparent;transition:background 0s .85s}
-#splash.go .s-bar{animation:sbx .45s cubic-bezier(.7,0,.3,1) forwards,sby .4s .45s cubic-bezier(.7,0,.2,1) forwards}
-#splash.go .s-bg{animation:son .01s .85s forwards,siris .65s 2.55s cubic-bezier(.7,0,.25,1) forwards}
-#splash.go .s-bar{animation-fill-mode:forwards}
-#splash.go .d1{animation:sdrop .55s .9s cubic-bezier(.2,1.6,.4,1) forwards}
-#splash.go .d2{animation:sspin .6s 1.1s cubic-bezier(.2,1.4,.4,1) forwards}
-#splash.go .s-logo{animation:sshake .3s 1.05s,sfly .65s 2.55s cubic-bezier(.7,0,.25,1) forwards}
-#splash.go .s-tag span{animation:sfin .35s ease-out forwards}
-#splash.go .s-tag{animation:stout .3s 2.45s forwards}
-#splash.go .s-bar{}
-@keyframes sbx{to{transform:scaleX(1)}}
-@keyframes sby{from{transform:scaleX(1)}to{transform:scaleX(1) scaleY(200);opacity:0}}
-@keyframes son{to{opacity:1}}
-@keyframes siris{to{clip-path:circle(0% at var(--cx) var(--cy))}}
-@keyframes sdrop{0%{opacity:0;transform:translateY(-120px)}100%{opacity:1;transform:none}}
-@keyframes sspin{0%{opacity:0;transform:translateX(60px) rotate(180deg) scale(.4)}100%{opacity:1;transform:none}}
-@keyframes sshake{0%,100%{transform:translate(var(--tx),var(--ty)) scale(var(--s))}30%{transform:translate(var(--tx),calc(var(--ty) + 6px)) scale(var(--s))}60%{transform:translate(var(--tx),calc(var(--ty) - 3px)) scale(var(--s))}}
-@keyframes sfly{0%{transform:translate(var(--tx),var(--ty)) scale(var(--s));color:#111317}60%{color:#111317}100%{transform:none;color:var(--acc)}}
-@keyframes sfin{to{opacity:1;transform:none}}
-@keyframes stout{to{opacity:0;transform:scale(.9)}}
+#splash .sl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:10vh}
+#splash .mk{width:62vw;max-width:320px;position:relative}
+#splash svg{width:100%;height:auto;display:block;overflow:visible}
+#splash .L1 path{fill:#111317}
+#splash .L2{background:#111317;clip-path:circle(0% at 50% 45%)}
+#splash .L2 path{fill:#ff4d1f}
+#splash .glow{position:absolute;inset:-30%;background:radial-gradient(closest-side,rgba(255,77,31,.38),transparent 70%);opacity:0;filter:blur(8px)}
+#splash .s-tag{position:absolute;left:0;right:0;top:calc(45vh + min(23vw,117px) + 22px);text-align:center;color:#f2eee8;font-size:19px;letter-spacing:.14em;font-weight:500}
+#splash .s-tag span{display:inline-block;opacity:0;transform:translateY(6px)}
+#splash.go .L2{animation:sIris 1s .75s cubic-bezier(.7,0,.2,1) forwards}
+#splash.go .mk{animation:sBreathe 1.2s .2s ease-in-out both}
+#splash.go .L2 .glow{animation:sGlow 1.4s 1.5s ease-out both}
+#splash.go .s-tag span{animation:sUp .45s cubic-bezier(.2,.8,.2,1) forwards}
+#splash.out{animation:sBye .55s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes sIris{to{clip-path:circle(130% at 50% 45%)}}
+@keyframes sBreathe{0%{transform:scale(1)}45%{transform:scale(.92)}75%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes sGlow{0%{opacity:0;transform:scale(.7)}35%{opacity:1}100%{opacity:.35;transform:scale(1.05)}}
+@keyframes sUp{to{opacity:1;transform:none}}
+@keyframes sBye{to{opacity:0;filter:blur(14px);transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
 .palrow{display:flex;align-items:center;gap:8px;margin-top:12px}
 .palrow select{min-height:38px;padding:4px 8px;font-size:15px;flex:1}
@@ -586,7 +580,7 @@ nav.tabs .lb>span.gi{width:22px;height:22px;font-size:0}
 </head>
 <body>
 
-<div id="splash" aria-hidden="true"><div class="s-bar"></div><div class="s-bg"></div><div class="s-logo"><span class="d1">1</span><span class="d2">%</span></div><div class="s-tag" id="sTag"></div></div>
+<div id="splash" aria-hidden="true"><div class="sl L1"><div class="mk"><svg viewBox="0 0 690 504" aria-hidden="true"><path fill-rule="evenodd" d="M265.0 495.8 C293.4 488.7 319.2 474.5 338.8 455.1 C347.5 446.5 363.2 426.4 436.5 330.5 C445.7 318.4 462.4 296.6 473.6 282.0 C503.8 242.7 545.4 188.5 572.5 153.1 C585.7 135.9 599.7 117.7 603.6 112.6 C607.5 107.6 620.8 90.2 633.1 74.0 C670.9 24.5 679.2 13.7 682.7 9.3 L686.2 5.1L680.3 4.8 C677.1 4.6 664.1 4.6 651.4 4.8 L628.2 5.1L607.8 31.8 C596.6 46.5 578.9 69.7 568.4 83.3 C558.0 97.0 538.6 122.4 525.2 139.8 C511.9 157.3 494.3 180.3 486.1 191.0 C462.5 222.0 421.2 275.9 406.2 295.5 C398.6 305.4 376.7 334.0 357.5 359.0 C338.4 384.0 319.7 408.1 315.9 412.6 C298.1 433.9 275.1 447.6 250.0 452.0 C242.5 453.3 69.3 454.5 67.3 453.2 C66.4 452.6 66.6 450.8 68.0 445.5 C70.8 434.8 84.2 385.1 90.6 361.5 C93.7 349.9 97.7 334.9 99.5 328.0 C101.4 321.1 107.0 300.2 112.0 281.5 C117.0 262.8 123.8 237.6 127.0 225.5 C130.2 213.4 135.1 195.2 137.8 185.0 C146.3 153.7 152.1 130.8 151.8 130.5 C151.6 130.3 147.4 131.9 142.5 134.0 C118.0 144.2 95.8 149.8 69.2 152.5 C63.6 153.1 63.0 153.0 63.0 151.3 C63.0 148.7 73.7 109.9 74.7 109.0 C75.1 108.5 80.0 107.0 85.5 105.5 C116.6 97.1 147.9 79.1 169.5 57.1 L175.4 51.0L202.2 51.0 C225.5 51.0 229.0 51.2 229.0 52.5 C229.0 53.9 224.1 72.6 219.0 91.0 C218.0 94.6 214.8 106.3 212.0 117.0 C209.1 127.7 204.1 146.4 200.8 158.5 C197.6 170.6 193.8 184.8 192.4 190.0 C189.6 200.4 182.2 228.1 172.9 262.5 C169.7 274.6 164.7 293.1 161.9 303.5 C159.1 313.9 152.0 340.7 146.0 363.0 C140.1 385.3 134.9 405.2 134.5 407.3 L133.8 411.0L156.8 411.0 C177.9 411.0 179.9 410.9 180.4 409.2 C181.3 406.1 192.8 363.7 195.3 354.0 C196.7 348.8 199.9 336.6 202.5 327.0 C219.8 263.3 220.4 261.1 239.4 190.0 C242.4 178.7 247.2 160.9 250.0 150.5 C257.6 122.3 280.6 36.5 284.6 21.2 C286.5 13.9 288.4 7.2 288.7 6.5 C289.1 5.2 280.3 5.0 221.8 5.0 L154.5 5.0L150.0 11.2 C143.0 20.9 128.4 35.1 118.5 41.7 C97.3 55.9 77.3 63.2 50.8 66.5 C44.7 67.2 39.4 68.2 39.0 68.7 C38.6 69.1 35.0 81.4 31.0 96.0 C27.1 110.6 22.6 127.2 21.0 133.0 C16.9 148.0 11.4 168.6 7.9 182.0 C6.2 188.3 4.6 194.3 4.3 195.4 C3.8 197.2 4.8 197.2 36.6 196.7 C54.7 196.4 73.7 195.6 78.8 194.9 C83.8 194.2 88.3 193.9 88.6 194.2 C88.9 194.6 88.3 197.9 87.2 201.7 C84.9 209.5 80.0 227.6 70.0 264.5 C60.8 298.6 59.7 302.8 54.9 320.5 C51.3 333.9 44.4 359.4 38.9 379.8 C37.9 383.7 36.1 390.3 35.1 394.2 C34.0 398.2 28.6 418.4 23.0 439.0 C17.4 459.6 11.8 480.8 10.4 486.0 C9.0 491.2 7.7 496.3 7.4 497.3 C6.9 499.0 12.2 499.1 130.7 498.7 L254.5 498.4L265.0 495.8Z M392.5 221.2 C410.1 216.3 421.8 209.2 436.6 194.6 C458.5 172.8 472.9 142.8 479.6 105.0 C481.8 92.5 481.8 69.2 479.6 59.2 C471.4 22.0 445.0 2.2 406.2 4.3 C392.5 5.0 384.9 7.0 372.5 13.0 C355.1 21.5 341.0 34.2 328.9 52.1 C308.8 82.1 296.6 126.5 299.9 158.0 C303.7 193.8 322.8 216.5 354.4 222.5 C364.2 224.4 383.4 223.8 392.5 221.2Z M364.7 178.5 C358.3 176.1 355.2 173.2 352.1 166.7 C345.2 152.6 348.0 124.1 359.2 94.4 C366.1 75.9 378.7 58.7 389.7 52.8 C404.8 44.5 422.5 48.2 428.9 60.9 C435.8 74.6 433.6 101.4 422.9 131.6 C415.0 154.1 402.6 170.6 389.0 176.8 C382.3 179.9 370.5 180.8 364.7 178.5Z M549.5 497.0 C565.4 492.7 579.4 484.4 592.2 471.6 C612.9 450.9 627.5 422.0 634.5 387.6 C638.1 369.5 638.2 344.4 634.5 330.5 C631.6 319.5 624.3 306.2 617.0 299.0 C591.1 273.2 543.6 273.9 510.2 300.6 C485.8 320.1 467.0 353.4 459.1 391.0 C454.3 414.3 454.2 433.9 459.1 452.0 C465.7 476.5 484.4 493.7 509.5 498.6 C519.7 500.5 539.4 499.8 549.5 497.0Z M520.5 454.5 C515.1 452.4 509.6 446.8 506.8 440.6 C504.8 436.1 504.6 433.9 504.6 423.0 C504.8 390.9 518.9 352.4 536.7 335.9 C542.9 330.2 547.2 327.6 553.9 325.6 C560.7 323.6 564.3 323.6 570.8 325.5 C588.9 330.9 593.5 352.1 584.4 388.4 C575.9 422.6 562.8 444.1 545.3 452.6 C538.5 456.0 526.8 456.9 520.5 454.5Z"/></svg></div></div><div class="sl L2"><div class="mk"><div class="glow"></div><svg viewBox="0 0 690 504" aria-hidden="true"><path fill-rule="evenodd" d="M265.0 495.8 C293.4 488.7 319.2 474.5 338.8 455.1 C347.5 446.5 363.2 426.4 436.5 330.5 C445.7 318.4 462.4 296.6 473.6 282.0 C503.8 242.7 545.4 188.5 572.5 153.1 C585.7 135.9 599.7 117.7 603.6 112.6 C607.5 107.6 620.8 90.2 633.1 74.0 C670.9 24.5 679.2 13.7 682.7 9.3 L686.2 5.1L680.3 4.8 C677.1 4.6 664.1 4.6 651.4 4.8 L628.2 5.1L607.8 31.8 C596.6 46.5 578.9 69.7 568.4 83.3 C558.0 97.0 538.6 122.4 525.2 139.8 C511.9 157.3 494.3 180.3 486.1 191.0 C462.5 222.0 421.2 275.9 406.2 295.5 C398.6 305.4 376.7 334.0 357.5 359.0 C338.4 384.0 319.7 408.1 315.9 412.6 C298.1 433.9 275.1 447.6 250.0 452.0 C242.5 453.3 69.3 454.5 67.3 453.2 C66.4 452.6 66.6 450.8 68.0 445.5 C70.8 434.8 84.2 385.1 90.6 361.5 C93.7 349.9 97.7 334.9 99.5 328.0 C101.4 321.1 107.0 300.2 112.0 281.5 C117.0 262.8 123.8 237.6 127.0 225.5 C130.2 213.4 135.1 195.2 137.8 185.0 C146.3 153.7 152.1 130.8 151.8 130.5 C151.6 130.3 147.4 131.9 142.5 134.0 C118.0 144.2 95.8 149.8 69.2 152.5 C63.6 153.1 63.0 153.0 63.0 151.3 C63.0 148.7 73.7 109.9 74.7 109.0 C75.1 108.5 80.0 107.0 85.5 105.5 C116.6 97.1 147.9 79.1 169.5 57.1 L175.4 51.0L202.2 51.0 C225.5 51.0 229.0 51.2 229.0 52.5 C229.0 53.9 224.1 72.6 219.0 91.0 C218.0 94.6 214.8 106.3 212.0 117.0 C209.1 127.7 204.1 146.4 200.8 158.5 C197.6 170.6 193.8 184.8 192.4 190.0 C189.6 200.4 182.2 228.1 172.9 262.5 C169.7 274.6 164.7 293.1 161.9 303.5 C159.1 313.9 152.0 340.7 146.0 363.0 C140.1 385.3 134.9 405.2 134.5 407.3 L133.8 411.0L156.8 411.0 C177.9 411.0 179.9 410.9 180.4 409.2 C181.3 406.1 192.8 363.7 195.3 354.0 C196.7 348.8 199.9 336.6 202.5 327.0 C219.8 263.3 220.4 261.1 239.4 190.0 C242.4 178.7 247.2 160.9 250.0 150.5 C257.6 122.3 280.6 36.5 284.6 21.2 C286.5 13.9 288.4 7.2 288.7 6.5 C289.1 5.2 280.3 5.0 221.8 5.0 L154.5 5.0L150.0 11.2 C143.0 20.9 128.4 35.1 118.5 41.7 C97.3 55.9 77.3 63.2 50.8 66.5 C44.7 67.2 39.4 68.2 39.0 68.7 C38.6 69.1 35.0 81.4 31.0 96.0 C27.1 110.6 22.6 127.2 21.0 133.0 C16.9 148.0 11.4 168.6 7.9 182.0 C6.2 188.3 4.6 194.3 4.3 195.4 C3.8 197.2 4.8 197.2 36.6 196.7 C54.7 196.4 73.7 195.6 78.8 194.9 C83.8 194.2 88.3 193.9 88.6 194.2 C88.9 194.6 88.3 197.9 87.2 201.7 C84.9 209.5 80.0 227.6 70.0 264.5 C60.8 298.6 59.7 302.8 54.9 320.5 C51.3 333.9 44.4 359.4 38.9 379.8 C37.9 383.7 36.1 390.3 35.1 394.2 C34.0 398.2 28.6 418.4 23.0 439.0 C17.4 459.6 11.8 480.8 10.4 486.0 C9.0 491.2 7.7 496.3 7.4 497.3 C6.9 499.0 12.2 499.1 130.7 498.7 L254.5 498.4L265.0 495.8Z M392.5 221.2 C410.1 216.3 421.8 209.2 436.6 194.6 C458.5 172.8 472.9 142.8 479.6 105.0 C481.8 92.5 481.8 69.2 479.6 59.2 C471.4 22.0 445.0 2.2 406.2 4.3 C392.5 5.0 384.9 7.0 372.5 13.0 C355.1 21.5 341.0 34.2 328.9 52.1 C308.8 82.1 296.6 126.5 299.9 158.0 C303.7 193.8 322.8 216.5 354.4 222.5 C364.2 224.4 383.4 223.8 392.5 221.2Z M364.7 178.5 C358.3 176.1 355.2 173.2 352.1 166.7 C345.2 152.6 348.0 124.1 359.2 94.4 C366.1 75.9 378.7 58.7 389.7 52.8 C404.8 44.5 422.5 48.2 428.9 60.9 C435.8 74.6 433.6 101.4 422.9 131.6 C415.0 154.1 402.6 170.6 389.0 176.8 C382.3 179.9 370.5 180.8 364.7 178.5Z M549.5 497.0 C565.4 492.7 579.4 484.4 592.2 471.6 C612.9 450.9 627.5 422.0 634.5 387.6 C638.1 369.5 638.2 344.4 634.5 330.5 C631.6 319.5 624.3 306.2 617.0 299.0 C591.1 273.2 543.6 273.9 510.2 300.6 C485.8 320.1 467.0 353.4 459.1 391.0 C454.3 414.3 454.2 433.9 459.1 452.0 C465.7 476.5 484.4 493.7 509.5 498.6 C519.7 500.5 539.4 499.8 549.5 497.0Z M520.5 454.5 C515.1 452.4 509.6 446.8 506.8 440.6 C504.8 436.1 504.6 433.9 504.6 423.0 C504.8 390.9 518.9 352.4 536.7 335.9 C542.9 330.2 547.2 327.6 553.9 325.6 C560.7 323.6 564.3 323.6 570.8 325.5 C588.9 330.9 593.5 352.1 584.4 388.4 C575.9 422.6 562.8 444.1 545.3 452.6 C538.5 456.0 526.8 456.9 520.5 454.5Z"/></svg></div></div><div class="s-tag" id="sTag"></div></div>
 <header class="top"><div class="wrap"><div class="r0"><span class="logo">1%</span></div><div class="r1"><div class="greet"><b id="greet">Hello,</b><b id="gName"></b><span class="small mute" id="gSub"></span></div><div class="hr"><button class="wx" id="wx" aria-label="Weather"><b id="wxT">--°</b><span id="wxI"></span></button><div class="clk"><b id="clock"></b><span id="sync">Loading…</span></div></div></div></div></header>
 
 <main>
@@ -2225,26 +2219,18 @@ function render(){
 if(DEMO){items=demoData();setSync('Demo · sample data');render()}
 tab(location.hash.slice(1)||'progress');
 window.addEventListener('load',()=>setTimeout(()=>window.scrollTo(0,0),0));
-/* ---------- launch animation (fresh open only) ---------- */
+/* ---------- launch animation "Flip" (fresh open only; tap to skip) ---------- */
 {
-  const sp=$('splash'),lg=document.querySelector('.top .logo');
-  const done=()=>{if(sp.classList.contains('gone'))return;sp.classList.add('gone');lg.style.visibility=''};
-  const start=()=>{try{
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)throw 0;
-    const r=lg.getBoundingClientRect(),vw=innerWidth,vh=innerHeight,s=Math.min(3.4,vw*.62/r.width);
-    const P=sp.style;P.setProperty('--lx',r.left+'px');P.setProperty('--ly',r.top+'px');P.setProperty('--lf',getComputedStyle(lg).fontSize);
-    P.setProperty('--s',s);P.setProperty('--tx',(vw/2-r.width*s/2-r.left)+'px');P.setProperty('--ty',(vh*.42-r.height*s/2-r.top)+'px');
-    P.setProperty('--tt',(vh*.42+r.height*s/2+18)+'px');P.setProperty('--cx',((r.left+r.width/2)/vw*100)+'%');P.setProperty('--cy',((r.top+r.height/2)/vh*100)+'%');
-    $('sTag').innerHTML=[...'Better everyday'].map((c,i)=>`<span style="animation-delay:${(1.5+i*.045).toFixed(3)}s">${c===' '?'&nbsp;':c}</span>`).join('');
-    lg.style.visibility='hidden';
-    requestAnimationFrame(()=>sp.classList.add('go'));
-    setTimeout(done,3250);
-  }catch(e){done()}};
-  const SPLASH_ON=false; // turned off while we're making tweaks
-  if(!SPLASH_ON){done()}else{
-  sp.addEventListener('click',done);
-  lg.style.visibility='hidden';
-  Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,500))]).then(start);}
+  const sp=$('splash');let ended=false;
+  const done=()=>{if(ended)return;ended=true;sp.classList.add('out');setTimeout(()=>sp.classList.add('gone'),560)};
+  const SPLASH_ON=true; // set to false to turn the opening animation off
+  if(!SPLASH_ON||matchMedia('(prefers-reduced-motion: reduce)').matches){sp.classList.add('gone')}
+  else{
+    $('sTag').innerHTML=[...'Better everyday'].map((c,i)=>`<span style="animation-delay:${(1.7+i*.05).toFixed(2)}s">${c===' '?'&nbsp;':c}</span>`).join('');
+    sp.addEventListener('click',done);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>sp.classList.add('go')));
+    setTimeout(done,3150);
+  }
 }
 
 render();if(!DEMO)boot();
