@@ -616,8 +616,8 @@ nav.tabs .sh{display:none}
 nav.tabs .lb,nav.tabs .tl .lb,nav.tabs .tr .lb{flex-direction:row;gap:0;padding:0}
 nav.tabs .lb>span.tx{font-size:15px;line-height:1;max-width:0;opacity:0;overflow:hidden;transition:max-width .4s cubic-bezier(.3,1.25,.5,1),opacity .25s,margin .4s}
 nav.tabs .lb>span.gi-1p{width:34px;height:24px}
-nav.tabs button[aria-selected=true]{flex:1.5;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 82%,#fff),var(--acc));color:var(--onacc);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 16px color-mix(in srgb,var(--acc) 45%,transparent)}
-nav.tabs button[aria-selected=true] .tx{max-width:96px;opacity:1;margin-left:8px}
+nav.tabs button[aria-selected=true]{flex:1.8;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 82%,#fff),var(--acc));color:var(--onacc);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 16px color-mix(in srgb,var(--acc) 45%,transparent)}
+nav.tabs button[aria-selected=true] .tx{max-width:150px;opacity:1;margin-left:8px}
 @media (prefers-reduced-motion:reduce){nav.tabs button,nav.tabs .lb>span.tx{transition:none}}
 .fab{bottom:calc(max(14px,calc(env(safe-area-inset-bottom) - 6px)) + 82px)}
 
@@ -631,6 +631,8 @@ nav.tabs button[aria-selected=true] .tx{max-width:96px;opacity:1;margin-left:8px
 /* Tab bar steadiness on iPhone: own layer for the bar, no blur layer in the Reps header card */
 nav.tabs{-webkit-transform:translateZ(0);transform:translateZ(0)}
 .hcard{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.065)}
+nav.tabs .lb>span.tx{white-space:nowrap}
+#dbgNav{position:fixed;top:calc(env(safe-area-inset-top) + 2px);left:50%;transform:translateX(-50%);z-index:99;font:600 10px/1.3 ui-monospace,monospace;background:rgba(0,0,0,.78);color:#7CFC9A;padding:4px 8px;border-radius:8px;pointer-events:none;width:max-content;max-width:94vw;text-align:center}
 
 </style>
 </head>
@@ -2301,6 +2303,15 @@ render();if(!DEMO)boot();
 for(let k=0;k<34;k++){const s=(2+Math.random()*3).toFixed(1),d=(8+Math.random()*9).toFixed(1);
 h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${s}px;height:${s}px;--o:${(.35+Math.random()*.55).toFixed(2)};--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${d}s;animation-delay:-${(Math.random()*d).toFixed(1)}s"></i>`}
 e.innerHTML=h;document.body.prepend(e)})();
+
+// DEBUG_NAV: temporary screen readout to find the iPhone nav gap on Reps. Remove after.
+(()=>{const d=document.createElement('div');d.id='dbgNav';document.body.appendChild(d);
+const pr=document.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;height:100lvh;padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(pr);
+const pd=document.createElement('div');pd.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;height:100dvh';document.body.appendChild(pd);
+function u(){const n=document.querySelector('nav.tabs');if(!n)return;const r=n.getBoundingClientRect(),tab=['today','progress','recap','checkin','settings','body'].find(i=>{const e=document.getElementById(i);return e&&!e.hidden})||'?';
+const lvh=pr.getBoundingClientRect().height,sb=parseFloat(getComputedStyle(pr).paddingBottom)||0;
+d.textContent=`${tab} ih${innerHeight} vv${Math.round(visualViewport?visualViewport.height:0)} ch${document.documentElement.clientHeight} sh${screen.height} lvh${Math.round(lvh-sb)} dvh${Math.round(pd.getBoundingClientRect().height)} sb${sb} gap${Math.round(innerHeight-r.bottom)} sy${Math.round(scrollY)} doc${document.documentElement.scrollHeight}`}
+setInterval(u,700);u()})();
 
 </script>
 
