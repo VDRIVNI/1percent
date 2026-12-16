@@ -436,7 +436,7 @@ body.timing .hfab{bottom:calc(186px + env(safe-area-inset-bottom))}
 .addEx{display:block;width:100%;margin-top:10px;min-height:52px;border-radius:14px;background:transparent;border:1.5px dashed var(--line);color:var(--acc2);font-weight:600;font-size:15px}
 
 /* Daily Recap "reflection zone": warm sunset tones whatever the palette */
-body:has(#checkin:not([hidden])){background:radial-gradient(22vmax 22vmax at 100% 0%,rgba(255,236,170,.55),rgba(255,200,95,.28) 40%,transparent 100%) fixed,radial-gradient(60vmax 55vmax at 100% 0%,rgba(255,170,70,.22),rgba(255,140,70,.08) 50%,transparent 75%) fixed,radial-gradient(70vmax 50vmax at 15% 8%,rgba(255,170,120,.16),transparent 70%) fixed,radial-gradient(60vmax 50vmax at 90% 80%,rgba(240,130,150,.11),transparent 70%) fixed,#18141a}
+body:has(#checkin:not([hidden])){background:radial-gradient(70vmax 50vmax at 15% 8%,rgba(255,170,120,.16),transparent 70%) fixed,radial-gradient(60vmax 50vmax at 90% 80%,rgba(240,130,150,.11),transparent 70%) fixed,#18141a}
 #checkin{--acc:#f4b38a;--acc2:#f6c7a4;--card:#241d22;--line:#382d33;--mute:#b5a8a6;--grn:#9fd8a8}
 #checkin h1{font-weight:700}
 #checkin .rz{background:rgba(255,220,200,.04);border:1px solid rgba(255,210,190,.07);border-radius:22px;padding:16px 16px 18px;margin-top:16px}
@@ -596,6 +596,11 @@ header.top{border-bottom:0;padding-bottom:4px;background:radial-gradient(320px 2
 /* tab bar: sit low over the home-indicator area instead of floating above an empty band */
 nav.tabs{padding-bottom:max(8px,calc(env(safe-area-inset-bottom) - 14px));background:color-mix(in srgb,var(--nav,#0b0c0f) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 
+/* Mindset sun: slow breathing pulse */
+body:has(#checkin:not([hidden]))::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(22vmax 22vmax at 100% 0%,rgba(255,236,170,.55),rgba(255,200,95,.28) 40%,transparent 100%),radial-gradient(60vmax 55vmax at 100% 0%,rgba(255,170,70,.22),rgba(255,140,70,.08) 50%,transparent 75%);transform-origin:100% 0;animation:sunp 7s ease-in-out infinite}
+@keyframes sunp{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){body:has(#checkin:not([hidden]))::before{animation:none;opacity:.85}}
+
 </style>
 </head>
 <body>
@@ -683,8 +688,8 @@ nav.tabs{padding-bottom:max(8px,calc(env(safe-area-inset-bottom) - 14px));backgr
 </section>
 
 <section class="wrap" id="checkin" hidden>
-  <h1 style="font-size:40px;margin-top:8px">Mindset &amp; Body</h1>
-  <p class="mute small" style="margin:4px 0 0">Take a minute. Quick taps, notes are optional, it saves as you go.</p>
+  <h1 style="font-size:40px;margin-top:8px;text-align:right">Mindset &amp; Body</h1>
+  <p class="mute small" style="margin:4px 0 0;text-align:right">Take a minute. Quick taps, notes are optional, it saves as you go.</p>
   <button class="hpaste" id="hPaste"><span class="hpi" aria-hidden="true">♥</span><span class="hpt"><b>Paste from Health</b><span id="hPasteS">Logs the weight your Shortcut copied</span></span></button>
 
   <div class="rz"><h2 class="rzh"><span>☁</span>How you felt</h2>
