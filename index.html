@@ -810,6 +810,14 @@ nav.tabs .lb>span.tx{line-height:1.35;padding:2px 0 3px}
 #settings .palsw{display:flex;gap:6px;justify-content:center;margin-top:10px}
 #settings .palsw i{width:34px;height:20px;border-radius:6px;border:1px solid rgba(255,255,255,.15)}
 
+/* weekly schedule program editor */
+.pwd .pwh{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center}
+.pwd .pwh label{font-weight:800;font-size:15px;margin:0}
+.pwd .dn{min-height:46px}
+.pwd.rest{padding-top:10px;padding-bottom:10px}
+.pwd.rest .pwx{display:none}
+.pwd.rest .dn{background:transparent}
+
 </style>
 </head>
 <body>
@@ -975,9 +983,8 @@ nav.tabs .lb>span.tx{line-height:1.35;padding:2px 0 3px}
   <div id="setInfo"></div>
   <details class="sg" id="program"><summary><span class="sgi" aria-hidden="true">🏋</span><span class="sgt"><b>Customize workout log</b><span>Your days and their workouts</span></span><i aria-hidden="true">⌄</i></summary>
     <div id="pEd">
-    <div class="pd"><h2 style="font-size:20px">Weekly schedule</h2><div class="sch" id="sched" style="margin-top:10px"></div></div>
+    <div class="pd" style="padding-bottom:12px"><h2 style="font-size:20px">Weekly schedule</h2><p class="small mute" style="margin:4px 0 0">Type what you train each day. Leave a day blank for rest. Each day has its own exercises.</p><div id="sched" hidden></div></div>
     <div id="pDays"></div>
-    <button class="addEx" id="pAddDay">+ Add workout day</button>
     <button class="pri" id="pSave" style="width:100%;margin-top:12px">Save program</button>
     </div>
   </details>
@@ -1763,7 +1770,7 @@ function renderToday(){
   $('tDate').textContent='';$('hDate').textContent=' · '+parse(T).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
   $('tName').textContent=String(s.name||'').replace(/^\s*day\s*\d+\s*[·:\-–—]\s*/i,'')||s.name;
   $('sampleNote').hidden=!p.sample;
-  $('daySel').innerHTML=`<option value="">Keep today's plan</option>`+p.days.map(d=>`<option value="${esc(d.id)}">Switch to ${esc(d.name)}</option>`).join('')+`<option value="__rest">Earned rest day</option><option value="__life">Life happened (work, errands, no time)</option><option value="__noshow">No show (I gave the day away)</option>`;
+  $('daySel').innerHTML=`<option value="">Keep today's plan</option>`+p.days.map(d=>{const wd=p.sched.indexOf(d.id);return `<option value="${esc(d.id)}">Switch to ${esc(stripDayN(d.name))}${wd>=0?' ('+DAYS[wd].slice(0,3)+')':''}</option>`}).join('')+`<option value="__rest">Earned rest day</option><option value="__life">Life happened (work, errands, no time)</option><option value="__noshow">No show (I gave the day away)</option>`;
   $('cog').hidden=false;
   {const m=limitFor(T),n=new Date(),now=n.getHours()*60+n.getMinutes();
    $('limChip').innerHTML=m!=null&&!s.done&&!(s.rest&&!s.hiit)?`<div class="small" style="margin-top:12px;display:flex;justify-content:space-between;background:var(--card);border-radius:12px;padding:10px 14px"><span>Wrap up by <b>${esc(fmtT(m))}</b></span><span style="color:${m-now<=lim().warn?'var(--gold)':'var(--mute)'}">${m>now?(m-now>=60?Math.floor((m-now)/60)+'h ':'')+((m-now)%60)+'m left':'Time to head home'}</span></div>`:'';}
@@ -2954,29 +2961,31 @@ function applyPal(){
 
 
 /* ---------- program ---------- */
-function progRead(){return {id:'prog',k:'prog',sched:DAYS.map((_,i)=>$('sc'+i)?$('sc'+i).value:''),days:[...document.querySelectorAll('#pDays .pdd')].map(el=>({id:el.dataset.d,name:el.querySelector('.dn').value.trim()||'Workout',ex:[...el.querySelectorAll('.pe')].map(r=>{const t=r.querySelector('.t').value,o={n:r.querySelector('.n').value.trim(),t,s:0,r:0,l:0,subs:r.dataset.subs?r.dataset.subs.split('|'):[]};r.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=+i.value||0);return o}).filter(x=>x.n)}))}}
+/* Weekly schedule = the program: type what you train each day (blank = rest). Each weekday keeps its own exercise list. */
+const WEEK=[1,2,3,4,5,6,0];
+const stripDayN=n=>String(n||'').replace(/^\s*day\s*\d+\s*[·:\-–—]\s*/i,'').trim();
+function progRead(){const used=new Set(),days=[],sched=['','','','','','',''];
+  document.querySelectorAll('#pDays .pwd').forEach(el=>{const wd=+el.dataset.wd,name=el.querySelector('.dn').value.trim();if(!name)return;
+    let id=el.dataset.d;if(!id||used.has(id))id='d'+uid().slice(0,6);used.add(id);sched[wd]=id;
+    days.push({id,name,ex:[...el.querySelectorAll('.pe')].map(r=>{const t=r.querySelector('.t').value,o={n:r.querySelector('.n').value.trim(),t,s:0,r:0,l:0,subs:r.dataset.subs?r.dataset.subs.split('|'):[]};r.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=+i.value||0);return o}).filter(x=>x.n)})});
+  return{id:'prog',k:'prog',sched,days}}
 function renderProg(p=prog()){
-  $('sched').innerHTML=DAYS.map((d,i)=>`<div><label for="sc${i}">${d}</label><select id="sc${i}"><option value="">Rest</option>${p.days.map(x=>`<option value="${esc(x.id)}" ${p.sched[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('');
-  $('pDays').innerHTML=p.days.map((d,di)=>`<div class="pd pdd" data-d="${esc(d.id)}">
-    <div class="pdh"><label for="dn${di}">Workout day ${di+1}</label><button class="ghost pdel" aria-label="Delete ${esc(d.name)}">Delete day</button></div>
-    <input id="dn${di}" class="dn" value="${esc(d.name)}" placeholder="Name, for example Upper">
-    <div class="pex">${d.ex.map(e=>peRow(e)).join('')}</div>
-    <button class="ghost padd" style="margin-top:6px">+ Add exercise</button>
-  </div>`).join('')||'<p class="small mute" style="text-align:center;margin:14px 0">No workout days yet. Add one below.</p>';
+  $('sched').innerHTML='';
+  $('pDays').innerHTML=WEEK.map(wd=>{const id=p.sched[wd]||'',d=p.days.find(x=>x.id===id),nm=d?stripDayN(d.name):'';
+    return `<div class="pd pwd${nm?'':' rest'}" data-wd="${wd}" data-d="${esc(d?d.id:'')}">
+     <div class="pwh"><label for="dn${wd}">${DAYS[wd]}</label><input id="dn${wd}" class="dn" value="${esc(nm)}" placeholder="Rest day · type a workout, like Arms" autocomplete="off"></div>
+     <div class="pwx"><div class="pex">${(d?d.ex:[]).map(e=>peRow(e)).join('')}</div><button class="ghost padd" style="margin-top:6px">+ Add exercise</button></div></div>`}).join('');
 }
 const peF=(t,e)=>XT[t].f.map(([k,l,,d])=>`<label class="pef1"><span>${l}</span><input aria-label="${l}" data-k="${k}" type="number" inputmode="decimal" step="any" min="0" value="${esc(e[k]??d)}"></label>`).join('');
 const peRow=(e={})=>{const t=e.n?xt(e):'str';return `<div class="pe pe2"${e.n?' data-man="1"':''} data-subs="${esc((e.subs||[]).join('|'))}"><input aria-label="Exercise" class="n" value="${esc(e.n||'')}" list="allEx3" placeholder="Exercise"><select class="t" aria-label="Type">${Object.entries(XT).map(([k,x])=>`<option value="${k}" ${k===t?'selected':''}>${x.n}</option>`).join('')}</select><button class="prm" aria-label="Remove">✕</button><div class="pef">${peF(t,e)}</div></div>`};
 $('pEd').addEventListener('change',e=>{const s=e.target.closest('.pe .t');if(!s)return;const r=s.closest('.pe'),v={};r.querySelectorAll('[data-k]').forEach(i=>{if(i.value!=='')v[i.dataset.k]=+i.value});r.querySelector('.pef').innerHTML=peF(s.value,v)});
 $('pEd').addEventListener('input',e=>{const n=e.target.closest('.pe .n');if(!n)return;const r=n.closest('.pe');if(r.dataset.man)return;const g=guessT(n.value),s=r.querySelector('.t');if(s.value!==g){s.value=g;r.querySelector('.pef').innerHTML=peF(g,{})}});
+$('pEd').addEventListener('input',e=>{const n=e.target.closest('.pwd .dn');if(n)n.closest('.pwd').classList.toggle('rest',!n.value.trim())});
 $('pEd').addEventListener('focusin',e=>{const s=e.target.closest('.pe .t');if(s)s.closest('.pe').dataset.man=1});
 $('pEd').addEventListener('click',e=>{
   if(e.target.closest('.prm')){e.target.closest('.pe').remove();return}
-  if(e.target.closest('.pdel')){const el=e.target.closest('.pdd'),n=el.querySelector('.dn').value.trim()||'this day';if(!confirmDel(el,n))return;const p=progRead();p.days=p.days.filter(d=>d.id!==el.dataset.d);p.sched=p.sched.map(x=>x===el.dataset.d?'':x);renderProg(p);toast('Removed '+n+'. Tap Save program to keep it.');return}
-  if(e.target.closest('#pAddDay')){const p=progRead();const id='d'+uid().slice(0,6);p.days.push({id,name:'',ex:[]});renderProg(p);const el=document.querySelector(`#pDays .pdd[data-d="${id}"]`);el.querySelector('.dn').focus();el.querySelector('.pex').insertAdjacentHTML('beforeend',peRow());return}
   if(e.target.closest('.padd')){const w=e.target.closest('.pd').querySelector('.pex');w.insertAdjacentHTML('beforeend',peRow());w.lastElementChild.querySelector('input').focus()}
 });
-/* two taps to delete a day: first tap asks, second confirms */
-function confirmDel(el,n){const b=el.querySelector('.pdel');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Tap again to delete';b.style.color='var(--red)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete day';b.style.color=''}},3000);return false}
 $('pSave').addEventListener('click',()=>{
   const p=progRead();
   draft=null;put(p);toast('Program saved');
