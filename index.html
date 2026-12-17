@@ -1601,12 +1601,15 @@ function whl(id,vals,cur,label,unit,cls){
    <div class="whs" role="listbox" tabindex="0" aria-label="${esc(label||unit||id)}" data-i="${i}">${vals.map(v=>`<div class="whi" data-v="${esc(v)}">${esc(v)}</div>`).join('')}</div>
    <div class="whfade" aria-hidden="true"></div></div>${unit?`<div class="whu">${unit}</div>`:''}<input type="hidden" id="${id}" value="${esc(vals[i])}"></div>`}
 function whlInit(root){(root||document).querySelectorAll('.whs:not([data-on])').forEach(s=>{s.dataset.on=1;
-  const items=[...s.children],inp=s.closest('.whl').querySelector('input');let cur=-1,raf=0,shown=[];
+  const items=[...s.children],inp=s.closest('.whl').querySelector('input');let cur=-1,raf=0,shown=[],u=0;
+  /* only a real touch moves the value: iOS can jump a hidden or rebuilt wheel to the top on its own */
+  for(const ev of ['pointerdown','touchstart','wheel','keydown'])s.addEventListener(ev,()=>{u=1},{passive:true});
   const paint=()=>{raf=0;const f=s.scrollTop/WH,i=Math.max(0,Math.min(items.length-1,Math.round(f)));
     shown.forEach(el=>{el.style.cssText=''});shown=[];
     for(let k=Math.max(0,i-4);k<=Math.min(items.length-1,i+4);k++){const d=Math.abs(k-f),el=items[k];
       el.style.opacity=String(Math.max(.12,1-d*.32));el.style.transform=`perspective(300px) rotateX(${((f-k)*16).toFixed(1)}deg) scale(${(1-Math.min(d,3)*.08).toFixed(3)})`;
       if(d<.5)el.classList.add('on');else el.classList.remove('on');shown.push(el)}
+    if(i!==cur&&!u){if(s.clientHeight)s.scrollTop=cur*WH;return}
     if(i!==cur){if(cur>=0)try{hapTick()}catch(e){}cur=i;inp.value=items[i].dataset.v;s.setAttribute('aria-valuenow',inp.value);s.closest('.whl').dispatchEvent(new CustomEvent('whl',{bubbles:true,detail:inp.value}))}};
   s.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint)},{passive:true});
   s.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();s.scrollBy({top:e.key==='ArrowUp'?-WH:WH,behavior:'smooth'})}});
