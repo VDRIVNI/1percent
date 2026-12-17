@@ -2837,7 +2837,7 @@ function renderSettings(focus){
     <div class="tog" style="max-width:none"><span>📓 Notes button</span><button class="sw" data-set="showNotes" role="switch" aria-checked="${c.showNotes!==false}" aria-label="Show notes button"></button></div>
     <div class="tog" style="max-width:none"><span>✨ Glow the breathe button on rough days</span><button class="sw" data-set="breatheNudge" role="switch" aria-checked="${c.breatheNudge!==false}" aria-label="Glow the breathe button on rough days"></button></div>
     <div class="tog" style="max-width:none"><span>⚡ HIIT section on Reps</span><button class="sw" data-set="showHiit" role="switch" aria-checked="${c.showHiit===true}" aria-label="Show HIIT section"></button></div>
-    <p class="small mute" style="margin:6px 0 0">Hints are the ? help on Reps and the small tips under buttons.</p>`)}`)+
+    <p class="small mute" style="margin:6px 0 0">Hints are the ? help on Reps and the small tips under buttons.</p>`)}${pdH('Clear today',`<button data-set="clrToday" id="clrToday" style="width:100%;margin-top:10px;color:var(--red)">Clear today</button><p class="small mute" style="margin:6px 0 0">Erases everything logged today: workout, cardio, Mindset check-in and weigh-in. Handy after showing the app to someone. Notes stay, and you get an Undo.</p>`)}`)+
   sg('timers','⏱','Timers and alerts','Rest timer and workout time limit',`
    ${pdH('Rest timer',`
     <div class="tog" style="max-width:none"><span>Auto-start after each exercise</span><button class="sw" data-set="auto" role="switch" aria-checked="${tcfg().auto}" aria-label="Auto-start"></button></div>
@@ -2891,6 +2891,9 @@ $('settings').addEventListener('click',async e=>{
   else if(k==='hints'){put({...cfg(),hints:cfg().hints===false},true);renderSettings();renderToday()}
   else if(k==='showHiit'){put({...cfg(),showHiit:cfg().showHiit!==true},true);renderSettings();renderToday();hDraw()}
   else if(k==='showRest'||k==='showBreathe'||k==='breatheNudge'||k==='showNotes'){put({...cfg(),[k]:cfg()[k]===false},true);tDraw();renderSettings()}
+  else if(k==='clrToday'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear today';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Clear today'}},3500);return}
+    const gone=[];const w=W().find(i=>i.d===T);for(const id of ['s-'+T,'c-'+T,w&&w.id])if(id&&items[id])gone.push(await drop(id));
+    draft=null;try{tStop()}catch(e){}delete b.dataset.sure;b.textContent='Clear today';render();toast(gone.length?'Today cleared':'Nothing logged today',gone.length?gone:null)}
   else if(k==='preReset'){put({...cfg(),restPresets:PRE0},true);tDraw();renderSettings()}
   else if(k==='imp'){const bb=bkParse($('impT').value);if(!bb){toast('That text isn\'t a 1% backup.');return}bkConfirm(bb)}
   else if(k==='exp'){try{await navigator.clipboard.writeText(JSON.stringify(Object.values(items)));b.textContent='Copied ✓'}catch(_){b.textContent='Copy was blocked. Try again.'}}
