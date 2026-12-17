@@ -804,6 +804,12 @@ nav.tabs .lb>span.tx{line-height:1.35;padding:2px 0 3px}
 .mset .tog{max-width:none}
 #checkin>h1+p{padding-left:64px}
 
+/* Colors wheel (Settings) */
+.palw{max-width:300px;margin:0 auto}
+.palwh .whi{font-size:17px}.palwh .whi.on{font-size:21px}
+#settings .palsw{display:flex;gap:6px;justify-content:center;margin-top:10px}
+#settings .palsw i{width:34px;height:20px;border-radius:6px;border:1px solid rgba(255,255,255,.15)}
+
 </style>
 </head>
 <body>
@@ -1585,7 +1591,8 @@ function whlInit(root){(root||document).querySelectorAll('.whs:not([data-on])').
   s.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint)},{passive:true});
   s.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();s.scrollBy({top:e.key==='ArrowUp'?-WH:WH,behavior:'smooth'})}});
   items.forEach((el,k)=>el.addEventListener('click',()=>s.scrollTo({top:k*WH,behavior:'smooth'})));
-  s.scrollTop=(+s.dataset.i)*WH;cur=+s.dataset.i;paint()})}
+  const place=()=>{s.scrollTop=(+s.dataset.i)*WH;cur=+s.dataset.i;paint()};
+  place();if(!s.clientHeight&&window.ResizeObserver){const ro=new ResizeObserver(()=>{if(s.clientHeight){ro.disconnect();place()}});ro.observe(s)}})}
 
 </script>
 <script>
@@ -2807,7 +2814,7 @@ function renderSettings(focus){
   sg('app','🎨','App settings','Reps style, colors, button side, hints',`
    ${pdH('Reps style',`<div class="seg" style="margin-top:10px"><button data-set="simple" data-v="1" aria-pressed="${c.simple===true}">Simple</button><button data-set="simple" data-v="0" aria-pressed="${c.simple!==true}">Detailed</button></div>
     <p class="small mute" style="margin:6px 0 0">${c.simple===true?'Swipe to mark done or skipped and hold to substitute. No reasons, no adjusting, no extra questions.':'Tap to adjust sets, reps and lb, say why you skipped or switched days, add exercises and rate your workout.'}</p>`)}
-   ${pdH('Colors',`<div class="palrow"><select id="palSel" aria-label="Color palette">${PALS.map(p=>`<option ${(c.palette||PALS[0][0])===p[0]?'selected':''}>${esc(p[0])}</option>`).join('')}</select><span class="palsw" id="palSw" aria-hidden="true"></span></div>`)}
+   ${pdH('Colors',`<p class="small mute" style="margin:4px 0 8px">Scroll to try a theme. The app changes as you go.</p><div class="palw" id="palW">${whl('palSel',PALS.map(p=>p[0]),c.palette||PALS[0][0],null,null,'palwh')}</div><div class="palsw" id="palSw" aria-hidden="true"></div>`)}
    ${pdH('Buttons on which side?',`<div class="seg" style="margin-top:10px"><button data-hand="left" aria-pressed="${c.hand==='left'}">Left hand</button><button data-hand="right" aria-pressed="${c.hand!=='left'}">Right hand</button></div>
     <p class="small mute" style="margin:6px 0 0">Moves the floating buttons, the workout ⚙ and ?, the timer controls and the top buttons to the side your thumb reaches.</p>`)}
    ${pdH('Show on screen',`
@@ -2856,7 +2863,7 @@ function renderSettings(focus){
      <button data-set="imp" style="width:100%;margin-top:8px">Restore</button>
      <p class="small mute" style="margin:6px 0 0">Adds the backup to this app. Days in both keep the backup's version.</p></details>`,' style="margin-bottom:24px"')}`);
   document.querySelectorAll('#settings details.sg[data-k]').forEach(d=>{if(open.has(d.dataset.k))d.open=true});
-  applyPal();
+  applyPal();try{whlInit($('palW'))}catch(e){}
   if(focus==='city'){const d=document.querySelector('#setInfo details');if(d)d.open=true;setTimeout(()=>$('sCity').focus(),80)}
 }
 const setL=p=>put({...cfg(),limit:{...lim(),...p}},true);
@@ -2882,7 +2889,7 @@ $('settings').addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.dm!=null){const d={...lim().days},i=t.dataset.dm;if(t.value==='default')delete d[i];else d[i]={mode:t.value,time:(d[i]&&d[i].time)||lim().time};setL({days:d});renderSettings();renderToday()}
   else if(t.dataset.dt!=null&&t.value){const d={...lim().days};d[t.dataset.dt]={mode:'custom',time:t.value};setL({days:d});renderToday()}
   else if(t.id==='sHtFt'||t.id==='sHtIn'){put({...cfg(),htFt:+$('sHtFt').value||null,htIn:+$('sHtIn').value||0},true)}
-  else if(t.id==='palSel'){put({...cfg(),palette:t.value},true);applyPal()}
+
   else if(t.id==='bSize'){const bz=+t.value;put({...cfg(),bottleOz:bz},true);renderSettings()}
   else if(t.id==='bGoal'){put({...cfg(),bottleGoal:+t.value},true)}
   else if(t.id==='sCity'){setTimeout(()=>wxFetch(true),300)}
@@ -2913,7 +2920,7 @@ function wrapAlert(h,p){$('waH').textContent=h;$('waP').textContent=p;$('wrapA')
 $('pCog').addEventListener('click',()=>tab('settings'));$('wMini').addEventListener('click',()=>tab('body'));$('bBack').addEventListener('click',()=>tab('progress'));$('sBack').addEventListener('click',()=>tab('progress'));
 $('waX').addEventListener('click',()=>$('wrapA').hidden=true);
 /* ---------- color palettes ---------- */
-const PALS=[["Original 1%", ["#111317", "#ff4d1f", "#ff8a66", "#ffc24d", "#f2f3f5"]], ["Sunset pop", ["#331832", "#d81e5b", "#f0544f", "#ffba49", "#20a39e"]], ["Retro diner", ["#3f3f45", "#5fa6a9", "#c84d64", "#ec9c25", "#ecdabf"]], ["Midnight blue", ["#262842", "#293961", "#2c497f", "#8897bd", "#e3e4fa"]], ["Peach lavender", ["#ffcdb2", "#ffb4a2", "#e5989b", "#a27cb8", "#816ec7"]], ["Glacier", ["#88a9b3", "#a3ccd0", "#e8f3f2", "#edf6f9", "#a6a6a6"]], ["Red alert", ["#000000", "#800000", "#ff0000", "#f96868", "#f3d0d0"]], ["Seaside sand", ["#75b9bf", "#b7ddda", "#f2ece1", "#fcddd3", "#e6c4b7"]], ["Pastel rainbow", ["#ffadad", "#ffd6a5", "#fdffb6", "#caffbf", "#9bf6ff"]], ["Deep sea coral", ["#006078", "#82bac4", "#faefed", "#ffd4d1", "#e37c78"]], ["Dusty rose", ["#ffc5a6", "#fdac98", "#dc8e90", "#a97882", "#58545f"]], ["Jungle crimson", ["#137054", "#54a7a2", "#e5e0e1", "#fe7383", "#d81334"]]];
+const PALS=[["Original 1%", ["#111317", "#ff4d1f", "#ff8a66", "#ffc24d", "#f2f3f5"]], ["Sunset pop", ["#331832", "#d81e5b", "#f0544f", "#ffba49", "#20a39e"]], ["Retro diner", ["#3f3f45", "#5fa6a9", "#c84d64", "#ec9c25", "#ecdabf"]], ["Midnight blue", ["#262842", "#293961", "#2c497f", "#8897bd", "#e3e4fa"], {"acc": "#8897bd", "acc2": "#e3e4fa", "onacc": "#111317"}], ["Peach lavender", ["#ffcdb2", "#ffb4a2", "#e5989b", "#a27cb8", "#816ec7"]], ["Glacier", ["#88a9b3", "#a3ccd0", "#e8f3f2", "#edf6f9", "#a6a6a6"]], ["Red alert", ["#000000", "#800000", "#ff0000", "#f96868", "#f3d0d0"]], ["Seaside sand", ["#75b9bf", "#b7ddda", "#f2ece1", "#fcddd3", "#e6c4b7"]], ["Pastel rainbow", ["#ffadad", "#ffd6a5", "#fdffb6", "#caffbf", "#9bf6ff"]], ["Deep sea coral", ["#006078", "#82bac4", "#faefed", "#ffd4d1", "#e37c78"]], ["Dusty rose", ["#ffc5a6", "#fdac98", "#dc8e90", "#a97882", "#58545f"]], ["Jungle crimson", ["#137054", "#54a7a2", "#e5e0e1", "#fe7383", "#d81334"]], ["Nord", ["#2e3440", "#3b4252", "#88c0d0", "#81a1c1", "#eceff4"]], ["Dracula", ["#282a36", "#44475a", "#bd93f9", "#ff79c6", "#50fa7b"]], ["Forest", ["#1b2d2a", "#2e4f3f", "#4f7942", "#a3c585", "#e9f5db"]], ["Gold & black", ["#0d0d0d", "#1a1a1a", "#d4af37", "#f5d76e", "#fff8e1"]], ["Neon cyber", ["#0d0221", "#261447", "#ff3864", "#2de2e6", "#f6019d"]], ["Sakura", ["#2b1b26", "#4a2c3f", "#ffb7c5", "#ff8fab", "#fde2e4"]], ["Mint lime", ["#10231c", "#1b3a2e", "#3ddc97", "#c3f73a", "#e8fff3"]], ["Royal purple", ["#1a1033", "#2d1b5a", "#9b7bff", "#c9b6ff", "#ede7ff"]], ["Desert", ["#2a1f17", "#4a3426", "#e07a5f", "#f2cc8f", "#f4f1de"]], ["Arctic", ["#0f1a24", "#1c2e3d", "#4fc3f7", "#b3e5fc", "#e1f5fe"]], ["Coffee", ["#1c1410", "#3b2a22", "#c89f7a", "#e6ccb2", "#f5ebe0"]], ["Lava", ["#140b0b", "#2b0f0f", "#ff3b00", "#ff9e00", "#ffd6a5"]], ["Electric blue", ["#070b1a", "#101a3d", "#2f6bff", "#00d1ff", "#e6f0ff"]], ["Emerald gold", ["#0b1f17", "#13402d", "#10b981", "#fbbf24", "#ecfdf5"]], ["Monochrome", ["#0e0e10", "#1f1f23", "#ffffff", "#a1a1aa", "#e4e4e7"]]];
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const toH=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
 const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return toH(A.map((v,i)=>v+(B[i]-v)*t))};
@@ -2933,11 +2940,14 @@ function palVars(cols){
   const onacc=cr('#111317',acc)>=cr('#ffffff',acc)?'#111317':'#ffffff';
   return{bg,card,card2,line,ink,mute:mix(ink,bg,.42),acc,acc2,onacc,nav:mix(bg,'#000000',.35),exb:acc};
 }
+/* Colors wheel: recolor the app the moment it lands on a theme; save once you stop scrolling */
+let palT=null,palLive=null;
+document.addEventListener('whl',e=>{const i=e.target.querySelector('input');if(!i||i.id!=='palSel')return;palLive=i.value;applyPal();clearTimeout(palT);palT=setTimeout(()=>{put({...cfg(),palette:palLive},true);palLive=null},700)});
 function applyPal(){
-  const name=cfg().palette||PALS[0][0],p=PALS.find(x=>x[0]===name)||PALS[0];
-  const v=name===PALS[0][0]?{bg:'#111317',card:'#1b1e24',card2:'#23272f',line:'#2c3038',ink:'#f2f3f5',mute:'#9aa1ab',acc:'#ff4d1f',acc2:'#ff8a66',onacc:'#111317',nav:'#0b0c0f'}:palVars(p[1]);
+  const name=palLive||cfg().palette||PALS[0][0],p=PALS.find(x=>x[0]===name)||PALS[0];
+  const v=name===PALS[0][0]?{bg:'#111317',card:'#1b1e24',card2:'#23272f',line:'#2c3038',ink:'#f2f3f5',mute:'#9aa1ab',acc:'#ff4d1f',acc2:'#ff8a66',onacc:'#111317',nav:'#0b0c0f'}:Object.assign(palVars(p[1]),p[2]||{});
   const R=document.documentElement.style;Object.entries(v).forEach(([k,c])=>{if(k!=='exb')R.setProperty('--'+k,c)});
-  const sel=$('palSel');if(sel&&sel.value!==p[0])sel.value=p[0];
+
   if($('palSw'))$('palSw').innerHTML=p[1].map(c=>`<i style="background:${c}"></i>`).join('');
 }
 
