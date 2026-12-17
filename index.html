@@ -638,6 +638,26 @@ nav.tabs button,nav.tabs .tl,nav.tabs .tm,nav.tabs .tr{min-height:56px}
 nav.tabs .lb>span.tx{line-height:1.35;padding:2px 0 3px}
 #tFab{box-shadow:0 4px 12px rgba(0,0,0,.45)}
 
+/* Rest timer: wheel with big white digits, controls grouped right under it */
+#tPanel .bring{width:min(82vw,50vh,340px)}
+#tPanel .bt b{font-family:"Barlow Condensed",sans-serif;color:var(--ink,#f2f2f2);font-size:clamp(84px,30vw,128px);letter-spacing:-1px}
+#tPanel .bt #tState{order:-1;color:var(--acc);font-size:13px;font-weight:800;letter-spacing:3px;margin:0 0 2px}
+#tPanel .bt #tSub{color:var(--mute);font-size:14px;margin-top:6px;min-height:1.2em}
+#tPanel .tpre{flex-wrap:nowrap;gap:0;margin-top:26px;width:100%;max-width:360px;background:#16181c;border-radius:14px;padding:4px}
+#tPanel .tpre button{flex:1;min-height:42px;padding:0;background:none;border:0;border-radius:11px;font-weight:800;color:var(--mute)}
+#tPanel .tpre button[aria-pressed=true]{background:#2a2e36;color:#fff}
+#tPanel .tctl{margin-top:10px}
+#tPanel .tctl button{min-height:58px;border-radius:16px;background:#1d2026;font-weight:900}
+#tPanel .tctl .go{flex:1.4;background:var(--acc);color:var(--onacc,#111317)}
+#tPanel .tset{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:14px;color:#6f747c;font-size:13px;font-weight:700}
+#tPanel .tset button{background:none;border:0;padding:6px 4px;min-height:32px;color:inherit;font:inherit}
+#tPanel .tset button::after{content:" off"}
+#tPanel .tset button[aria-checked=true]::after{content:" on";color:var(--acc)}
+
+/* Log workout: bottom of Reps, like Log mindfulness */
+#today .wlog{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;margin-top:18px;border-radius:18px;background:var(--acc);color:var(--onacc,#111317);border:0;font-size:18px;font-weight:800}
+#today .wlog.done{background:transparent;border:1.5px solid var(--acc);color:var(--acc)}
+
 </style>
 </head>
 <body>
@@ -666,6 +686,8 @@ nav.tabs .lb>span.tx{line-height:1.35;padding:2px 0 3px}
   <div id="cToggleW"></div>
   <div id="hToggleW"></div>
   <div id="feelW"></div>
+  <button class="wlog" id="wLog" hidden><span aria-hidden="true">✓</span> <span id="wLogT">Log workout</span></button>
+  <p class="small mute" id="wLogS" style="text-align:center;margin:8px 0 14px" hidden></p>
   <div class="card">
     <label for="daySel">Doing something different today?</label>
     <select id="daySel"></select>
@@ -831,14 +853,12 @@ nav.tabs .lb>span.tx{line-height:1.35;padding:2px 0 3px}
 <div class="tpanel" id="tPanel" hidden role="dialog" aria-label="Rest timer">
   <button class="ghost" id="tClose" style="position:absolute;top:calc(14px + env(safe-area-inset-top));right:12px;font-size:16px">Close</button>
   <div class="bring">
-    <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#2a1a14" stroke-width="12"/><circle id="tBig" cx="100" cy="100" r="88" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="552.9" stroke-dashoffset="0"/></svg>
-    <div class="bt"><b id="tBigT" role="timer">1:30</b><span id="tState">Ready</span></div>
+    <svg viewBox="0 0 200 200" aria-hidden="true"><defs><filter id="tGl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5"/></filter></defs><circle cx="100" cy="100" r="88" fill="none" stroke="#1d2026" stroke-width="10"/><circle id="tBig" cx="100" cy="100" r="88" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="552.9" stroke-dashoffset="0"/><circle id="tDotG" cx="100" cy="12" r="8" fill="#ffb08a" filter="url(#tGl)"/><circle id="tDot" cx="100" cy="12" r="4" fill="#fff"/></svg>
+    <div class="bt"><span id="tState">Ready</span><b id="tBigT" role="timer">1:30</b><span id="tSub"></span></div>
   </div>
   <div class="tpre" id="tPre"></div>
   <div class="tctl"><button data-tm="-15">−15</button><button class="go" id="tGo">Start</button><button data-tm="15">+15</button></div>
-  <div class="tog"><span>Auto-start when I finish an exercise</span><button class="sw" id="tAuto" role="switch" aria-checked="true" aria-label="Auto-start"></button></div>
-  <div class="tog"><span>Beep (plays over your music)</span><button class="sw" id="tSnd" role="switch" aria-checked="true" aria-label="Sound"></button></div>
-  <p class="small mute" style="max-width:340px;text-align:center;margin:14px 0 0">Soft ticks at 3-2-1, then a "go" tone and a green flash. Your music keeps playing. Keep 1% open while you rest.</p>
+  <div class="tset"><button id="tAuto" role="switch" aria-checked="true" aria-label="Auto-start when I finish an exercise">Auto-start</button><span aria-hidden="true">·</span><button id="tSnd" role="switch" aria-checked="true" aria-label="Beep, plays over your music">Beep</button></div>
 </div>
 <div class="bpanel" id="bPanel" hidden role="dialog" aria-label="Breathing">
   <button class="ghost" id="bClose" style="position:absolute;top:calc(14px + env(safe-area-inset-top));right:12px;font-size:16px">Close</button>
@@ -1064,7 +1084,7 @@ function saveSess(s){draft=null;const was=items[s.id]&&items[s.id].done;
   if(act&&!s.start)s.start=Date.now();
   const open=s.mStart&&!s.ended;
   if(open&&act)s.end=Date.now(); /* manual start: until End is tapped, end = last thing logged */
-  if(!s.rest&&s.ex.length&&s.ex.every(e=>e.st)){if(!s.done){s.done=true;s.end=Date.now();put(s);if(open)toast('All done. Tap End workout when you finish.');else celebrate(s);return}}
+  if(!s.rest&&s.ex.length&&s.ex.every(e=>e.st)){if(!s.done){s.done=true;s.end=Date.now();put(s);toast('All sets done. Add cardio if you want, then tap Log workout.');return}}
   else if(!s.rest)s.done=false;
   put(s);if(was&&!s.done)toast('Workout reopened');
 }
@@ -1073,6 +1093,7 @@ function renderToday(){
   if(!DC){DC={};try{return renderToday()}finally{DC=null}}
   try{renderWeek()}catch(e){}
   const s=session(),p=prog();
+  $('wLog').hidden=true;$('wLogS').hidden=true;
   $('tDate').textContent='';$('hDate').textContent=' · '+parse(T).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
   $('tName').textContent=String(s.name||'').replace(/^\s*day\s*\d+\s*[·:\-–—]\s*/i,'')||s.name;
   $('sampleNote').hidden=!p.sample;
@@ -1213,13 +1234,25 @@ function wkDraw(s){
   const run=s.mStart&&!s.ended, go=!s.mStart&&!s.start, top=(go||run)&&RT[0];
   const note=`<span class="wknote">${top?esc(top[1]):go?''+(hints()?'Tap after your warm-up':'')+'':(hints()?'Tap when you finish':'')}</span>`;
   $('wkStartW').innerHTML=go?`<button class="wkgo" id="wkGo"><span class="wkl"><span aria-hidden="true">▶</span> Start workout</span>${note}</button>`
-    :run?`<button class="wkgo wkon" id="wkEnd"><span class="wkl"><span aria-hidden="true">■</span> End workout</span>${note}</button>`:'';
+    :run?`<button class="wkgo wkon" id="wkJump"><span class="wkl"><span aria-hidden="true">●</span> Workout in progress</span><span class="wknote">Started ${fmtClock(s.start)}${hints()?' · Log workout at the bottom when you finish':''}</span></button>`:'';
+  wLogDraw(s);
   $('rtCard').innerHTML=rtHtml(top?RT.slice(1):RT);
 }
 $('wkStartW').addEventListener('click',e=>{
   if(e.target.closest('#wkGo')){unlock();const s=clone(session());s.start=Date.now();s.mStart=true;s.ended=false;draft=null;put(s);toast('Workout started. Let\'s go.')}
   if(e.target.closest('#wkEnd'))wkEndNow();
+  if(e.target.closest('#wkJump'))$('wLog').scrollIntoView({behavior:'smooth',block:'center'});
 });
+/* Log workout: the day's final answer. Ends the clock, locks the day as done, plays the 1% celebration. */
+function wLogDraw(s){const b=$('wLog');if(s.rest||s.life||s.noshow){b.hidden=true;$('wLogS').hidden=true;return}
+  b.hidden=false;$('wLogS').hidden=false;b.classList.toggle('done',!!s.fin);
+  $('wLogT').textContent=s.fin?'Workout logged · see it again':'Log workout';
+  $('wLogS').textContent=s.fin?(s.start&&s.end?fmtDur(s.end-s.start)+' workout · '+fmtClock(s.start)+' – '+fmtClock(s.end):'Locked in for today'):'Done for today? Lock it in.'}
+$('wLog').addEventListener('click',()=>{const s=clone(session());
+  const act=s.ex.some(x=>x.st)||(s.cardio&&s.cardio.ents&&s.cardio.ents.length)||(s.hiitLog&&s.hiitLog.length);
+  if(!act){toast('Log an exercise or some cardio first.');return}
+  if(!s.fin){s.fin=Date.now();if(!s.ended){s.end=Date.now();s.ended=true}s.done=true;draft=null;put(s)}
+  celebrate(s)});
 function wkEndNow(){const s=clone(session());s.end=Date.now();s.ended=true;
   const act=s.ex.some(x=>x.st)||(s.cardio&&s.cardio.ents&&s.cardio.ents.length)||(s.hiitLog&&s.hiitLog.length);
   if(act&&!s.done){s.done=true;put(s);celebrate(s)}else if(act){put(s);celebrate(s)}else{delete s.start;delete s.mStart;delete s.end;delete s.ended;draft=null;put(s);toast('Nothing logged yet, so the start was cleared.')}
@@ -1767,7 +1800,7 @@ function tDraw(){
   $('tFab').hidden=active||$('today').hidden||cfg().showRest===false;bFabDraw();
   $('tBarT').textContent=mmss(left);$('tBigT').textContent=mmss(left);
   $('tMini').setAttribute('stroke-dashoffset',(100.5*(1-fr)).toFixed(1));$('tBig').setAttribute('stroke-dashoffset',(552.9*(1-fr)).toFixed(1));
-  $('tState').textContent=tm.run?'Resting':tm.end?'Paused':'Ready';
+  $('tState').textContent=tm.run?'REST':tm.end?'PAUSED':'READY';{const a=(-90+360*fr)*Math.PI/180,x=(100+88*Math.cos(a)).toFixed(1),y=(100+88*Math.sin(a)).toFixed(1);['tDot','tDotG'].forEach(i=>{$(i).setAttribute('cx',x);$(i).setAttribute('cy',y)});$('tDot').style.opacity=$('tDotG').style.opacity=fr>0.005?1:0;const en=new Date((tm.run?tm.end:Date.now()+left*1000));$('tSub').textContent='of '+mmss(tm.dur)+(tm.run?' · ends '+en.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'')}
   $('tGo').textContent=tm.run?'Pause':tm.end?'Resume':'Start';
   $('tAuto').setAttribute('aria-checked',tcfg().auto);$('tSnd').setAttribute('aria-checked',tcfg().snd);
   $('tPre').innerHTML=tcfg().pre.map(v=>`<button data-pre="${v}" aria-pressed="${tm.dur===v}">${mmss(v)}</button>`).join('');
