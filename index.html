@@ -820,6 +820,12 @@ nav.tabs .lb>span.tx{line-height:1.35;padding:2px 0 3px}
 
 .gi{-webkit-mask-image:var(--m);mask-image:var(--m)}
 
+/* Clear today + Demo mode */
+#settings .clrq{margin-left:auto;min-height:40px;padding:0 14px;border-radius:12px;background:none;border:1.5px solid color-mix(in srgb,var(--red) 55%,transparent);color:var(--red);font-weight:700;font-size:14px}
+.democ{margin:16px 0 24px}.democ small{display:block;font-size:12px;color:var(--mute);margin-top:4px;line-height:1.4;font-weight:400}
+.demobar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 6px);z-index:60;min-height:34px;padding:0 14px;border-radius:17px;background:#ffc24d;color:#111317;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap}
+body.demo>.wrap,body.demo #settings{padding-top:34px}
+
 </style>
 </head>
 <body>
@@ -981,7 +987,7 @@ nav.tabs .lb>span.tx{line-height:1.35;padding:2px 0 3px}
   </div>
 </section>
 <section class="wrap" id="settings" hidden>
-  <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><button class="gear2" id="sBack" aria-label="Back to 1%" style="font-size:22px">‹</button><h1 style="font-size:40px">Settings</h1></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><button class="gear2" id="sBack" aria-label="Back to 1%" style="font-size:22px">‹</button><h1 style="font-size:40px">Settings</h1><button class="clrq" id="clrToday">Clear today</button></div>
   <div id="setInfo"></div>
   <details class="sg" id="program"><summary><span class="sgi" aria-hidden="true">🏋</span><span class="sgt"><b>Customize workout log</b><span>Your days and their workouts</span></span><i aria-hidden="true">⌄</i></summary>
     <div id="pEd">
@@ -991,6 +997,7 @@ nav.tabs .lb>span.tx{line-height:1.35;padding:2px 0 3px}
     </div>
   </details>
   <div id="setBody"></div>
+  <div class="card democ"><div class="tog" style="max-width:none;background:none;padding:0;margin:0"><span><b>🧪 Demo mode</b><small>Swaps in three months of made-up data so you can show the app off. Your real log is set aside and comes back exactly as it was when you turn this off.</small></span><button class="sw" id="demoSw" role="switch" aria-checked="false" aria-label="Demo mode"></button></div></div>
 </section>
 </main>
 
@@ -1040,6 +1047,7 @@ nav.tabs .lb>span.tx{line-height:1.35;padding:2px 0 3px}
   <div class="tctl"><button class="go" id="bGo">Start</button></div>
   <p class="small" id="bDesc"></p>
 </div>
+<button id="demoBar" class="demobar" hidden>🧪 Demo mode · made-up data · <b>Tap to exit</b></button>
 <div class="rsg" id="rsg" aria-live="assertive"><b id="rsgT"></b></div>
 <div class="flash" id="flash" aria-hidden="true">GO</div>
 <button class="hfab" id="hFab" aria-label="HIIT timer" hidden><span>⚡</span>HIIT</button>
@@ -2837,7 +2845,7 @@ function renderSettings(focus){
     <div class="tog" style="max-width:none"><span>📓 Notes button</span><button class="sw" data-set="showNotes" role="switch" aria-checked="${c.showNotes!==false}" aria-label="Show notes button"></button></div>
     <div class="tog" style="max-width:none"><span>✨ Glow the breathe button on rough days</span><button class="sw" data-set="breatheNudge" role="switch" aria-checked="${c.breatheNudge!==false}" aria-label="Glow the breathe button on rough days"></button></div>
     <div class="tog" style="max-width:none"><span>⚡ HIIT section on Reps</span><button class="sw" data-set="showHiit" role="switch" aria-checked="${c.showHiit===true}" aria-label="Show HIIT section"></button></div>
-    <p class="small mute" style="margin:6px 0 0">Hints are the ? help on Reps and the small tips under buttons.</p>`)}${pdH('Clear today',`<button data-set="clrToday" id="clrToday" style="width:100%;margin-top:10px;color:var(--red)">Clear today</button><p class="small mute" style="margin:6px 0 0">Erases everything logged today: workout, cardio, Mindset check-in and weigh-in. Handy after showing the app to someone. Notes stay, and you get an Undo.</p>`)}`)+
+    <p class="small mute" style="margin:6px 0 0">Hints are the ? help on Reps and the small tips under buttons.</p>`)}`)+
   sg('timers','⏱','Timers and alerts','Rest timer and workout time limit',`
    ${pdH('Rest timer',`
     <div class="tog" style="max-width:none"><span>Auto-start after each exercise</span><button class="sw" data-set="auto" role="switch" aria-checked="${tcfg().auto}" aria-label="Auto-start"></button></div>
@@ -2891,9 +2899,6 @@ $('settings').addEventListener('click',async e=>{
   else if(k==='hints'){put({...cfg(),hints:cfg().hints===false},true);renderSettings();renderToday()}
   else if(k==='showHiit'){put({...cfg(),showHiit:cfg().showHiit!==true},true);renderSettings();renderToday();hDraw()}
   else if(k==='showRest'||k==='showBreathe'||k==='breatheNudge'||k==='showNotes'){put({...cfg(),[k]:cfg()[k]===false},true);tDraw();renderSettings()}
-  else if(k==='clrToday'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear today';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Clear today'}},3500);return}
-    const gone=[];const w=W().find(i=>i.d===T);for(const id of ['s-'+T,'c-'+T,w&&w.id])if(id&&items[id])gone.push(await drop(id));
-    draft=null;try{tStop()}catch(e){}delete b.dataset.sure;b.textContent='Clear today';render();toast(gone.length?'Today cleared':'Nothing logged today',gone.length?gone:null)}
   else if(k==='preReset'){put({...cfg(),restPresets:PRE0},true);tDraw();renderSettings()}
   else if(k==='imp'){const bb=bkParse($('impT').value);if(!bb){toast('That text isn\'t a 1% backup.');return}bkConfirm(bb)}
   else if(k==='exp'){try{await navigator.clipboard.writeText(JSON.stringify(Object.values(items)));b.textContent='Copied ✓'}catch(_){b.textContent='Copy was blocked. Try again.'}}
@@ -3001,6 +3006,28 @@ $('pSave').addEventListener('click',()=>{
 });
 document.body.insertAdjacentHTML('beforeend','<datalist id="allEx3"></datalist>');
 
+/* ---------- Clear today (top of Settings): asks first, then erases today's workout, check-in and weigh-in ---------- */
+$('clrToday').addEventListener('click',()=>{
+  openSheet(`<h2 style="font-size:22px">Clear today?</h2><p style="margin:8px 0 0">This erases everything logged today: your workout, cardio, Mindset check-in and weigh-in. Your streak and % go back to how they were this morning.</p>
+   <p class="small mute" style="margin:8px 0 0">Notes stay. You'll get a few seconds to Undo.</p>
+   <button class="pri" id="clrYes" style="width:100%;margin-top:16px;background:var(--red);color:#fff">Yes, clear today</button><button class="ghost" id="clrNo" style="width:100%;margin-top:6px">Cancel</button>`);
+  $('clrNo').addEventListener('click',closeSheet);
+  $('clrYes').addEventListener('click',async()=>{closeSheet();const gone=[],w=W().find(i=>i.d===T);
+    for(const id of ['s-'+T,'c-'+T,w&&w.id])if(id&&items[id])gone.push(await drop(id));
+    draft=null;try{tStop()}catch(e){}render();toast(gone.length?'Today cleared':'Nothing was logged today',gone.length?gone:null)})});
+
+/* ---------- Demo mode: swap in made-up data; the real log is set aside in memory and never saved over ---------- */
+let REAL=null;
+function demoSet(on){if(on===!!REAL)return;
+  /* drop saves that are still waiting, so nothing crosses between demo and real */
+  try{clearTimeout(ciT)}catch(e){}try{clearTimeout(nT)}catch(e){}clearTimeout(palT);palLive=null;
+  if(on){REAL=items;DEMO=true;items=demoData();if(REAL.cfg)items.cfg={...items.cfg,...REAL.cfg,palette:REAL.cfg.palette};}
+  else{items=REAL;REAL=null;DEMO=false}
+  document.body.classList.toggle('demo',on);$('demoBar').hidden=!on;$('demoSw').setAttribute('aria-checked',on);
+  draft=null;render();try{renderSettings()}catch(e){}toast(on?'Demo mode on · nothing you do is saved':'Back to your real log')}
+$('demoSw').addEventListener('click',()=>demoSet(!REAL));
+$('demoBar').addEventListener('click',()=>demoSet(false));
+
 </script>
 <script>
 /* 1% · Backups: save everything as one file (Share sheet → Save to Files / iCloud), restore from a file,
@@ -3021,7 +3048,7 @@ async function bkShare(name,type,text){
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true;
 }
-async function bkSave(){
+async function bkSave(){if(REAL){toast('Turn off Demo mode first, so you back up your real log.');return}
   const data={app:'1percent',v:1,at:Date.now(),items:Object.values(items).filter(Boolean)};
   const ok=await bkShare('1percent-backup-'+bkStamp()+'.json','application/json',JSON.stringify(data));
   if(ok){await put({...cfg(),lastBackup:Date.now()},true);toast('Backup saved');bkDraw();try{renderSettings()}catch(e){}}
@@ -3065,7 +3092,7 @@ function bkConfirm(b){
    <button class="pri" id="bkYes" style="width:100%;margin-top:16px">Restore</button><button class="ghost" id="bkNo" style="width:100%;margin-top:6px">Cancel</button>`);
   $('bkYes').addEventListener('click',async()=>{closeSheet();await bkApply(b.arr)});$('bkNo').addEventListener('click',closeSheet);
 }
-function bkPick(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';
+function bkPick(){if(REAL){toast('Turn off Demo mode first.');return}const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';
   i.addEventListener('change',async()=>{const f=i.files&&i.files[0];if(!f)return;const b=bkParse(await f.text());if(!b){toast('That file isn\'t a 1% backup.');return}bkConfirm(b)});i.click()}
 
 /* the card at the bottom of the 1% tab */
@@ -3261,6 +3288,48 @@ function renderWeek(){
 
 </script>
 <script>
+/* 1% · Demo data: makes three months of made-up history for Demo mode (and the demo copy). Nothing here is saved. */
+function demoData(){
+ let sd=42;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},pk=a=>a[Math.floor(rn()*a.length)];
+ const wpick=(ws)=>{let r=rn(),a=0;for(let i=0;i<ws.length;i++){a+=ws[i];if(r<a)return i}return ws.length-1};
+ const it={},P=clone(SAMPLE);delete P.sample;it.prog=P;
+ it.cfg={id:'cfg',k:'cfg',name:'Adrian',htFt:5,htIn:10,city:'Fort Worth, TX',wx:{t:68,cond:'Sunny',icon:'sun',city:'Fort Worth, TX',at:Date.now()},goal:187,goalDate:'2027-03-25',bottleOz:16.9,bottleGoal:6};
+ const start=addD(mon(T),-13*7),low0=addD(start,7*7),low1=addD(low0,6);
+ const notes=['Octopuses have three hearts','Honey never spoils','Bananas are technically berries','Texas runs its own power grid','The heart of a blue whale is the size of a small car','Sharks existed before trees','A day on Venus is longer than its year','Your bones are about 5 times stronger than steel by weight','Flamingos are pink from their diet','Wombat poop is cube-shaped'];
+ const jr=['Long shift, still got it done.','Felt strong on bench today.','Back was tight, took it easy.','Good day. Ate clean, slept okay.','Tired but showed up.','Hit a new number, feeling it.','Meal prepped for the week.','Weekend got away from me a little.'];
+ let k=0;
+ for(let d=start;d<T;d=addD(d,1),k++){
+  const low=d>=low0&&d<=low1,dow=parse(d).getDay(),wkend=dow===0||dow===6,wk=k/7,pid=P.sched[dow];
+  let trained=false;
+  if(pid){const day=P.days.find(x=>x.id===pid);
+   if(!(low?rn()<.7:rn()<.04)){trained=true;
+    const ex=day.ex.map(e=>{const lb=e.l?e.l+Math.floor(wk/3)*(e.l>=100?5:2.5):0;let st='dn',why='';if(rn()<(low?.35:.05)){st='sk';why=pk(['Back','No time','Felt off'])}return{n:e.n,s:e.s,r:e.r,l:lb,st,why}});
+    if(rn()<.07&&SUBS[ex[0].n]){const o=ex[0].n;ex[0]={...ex[0],n:SUBS[o][0],sub:o,l:Math.round(ex[0].l*.45/5)*5}}
+    const st0=parse(d);st0.setHours(17,Math.floor(rn()*45),0,0);const len=(55+Math.floor(rn()*60))*60000;
+    it['s-'+d]={id:'s-'+d,k:'s',d,dayId:pid,name:day.name,rest:false,ex,extras:[],done:true,feel:low?wpick([.6,.4,0]):wpick([.1,.35,.55]),start:st0.getTime(),end:st0.getTime()+len};}
+  }else if(!low&&rn()<.6)it['s-'+d]={id:'s-'+d,k:'s',d,dayId:'',name:'Rest day',rest:true,ex:[],extras:rn()<.5?[pk(['Walk','Stretch','Walk the dogs','Light jog'])]:[],done:true};
+  const t=(parse(d)-parse(low0))/864e5,bump=t<0?0:t<=8?1.8*t/8:Math.max(.6,1.8-(t-8)*.12);
+  if(rn()<(low?.4:.75)){const w=210-.85*wk+bump+(rn()-.5)*2+(wkend?.4:0);it['w-'+d]={id:'w-'+d,k:'w',d,w:r1(w),t:0}}
+  if(rn()<(low?.75:.93)){
+   let mood=low?1+wpick([.35,.4,.25]):3+wpick([.3,.45,.25]);if(trained&&mood<5&&rn()<.3)mood++;
+   let mot=low?(rn()<.6?0:1):(trained?2:(pid?0:(rn()<.75?2:1)));
+   if(!low&&mood<=2)mot=2;if(!low&&trained&&rn()<.14){mood=2;mot=2}
+   const food=low?(rn()<.5?3:2):wpick(wkend?[.3,.35,.22,.13]:[.55,.35,.08,.02]);
+   const b=low?2+Math.floor(rn()*3):Math.min(9,4+wpick([.1,.2,.4,.2,.1]));
+   const c={id:'c-'+d,k:'c',d,mood,mot,food,bottles:b,water:r1(b*16.9),study:rn()<(low?.15:.5)};
+   if(rn()<(low?.2:.6)){c.learn=true;if(rn()<.6)c.learnN=pk(notes)}
+   c.stress=low?3+wpick([.3,.5,.2]):1+wpick([.25,.35,.25,.12,.03]);if(dow===1&&rn()<.4)c.stress=Math.min(5,c.stress+1);
+   if(c.stress>=3){c.src=low?(rn()<.7?1:2):wpick([.55,.3,.15]);c.srcT=[pk(SRCT[c.src])]}
+   c.wake=low?wpick([.6,.3,.1]):wpick([.2,.4,.4]);if(dow>=1&&dow<=5){c.work=low?wpick([0,.6,.4,0]):wpick([0,.15,.6,.25]);c.ontime=rn()<.9?0:1}else c.work=0;
+   if(rn()<.25)c.j=pk(jr);
+   it[c.id]=c;}
+ }
+ [[0,40],[28,39.25],[56,38.5]].forEach(([o,w])=>{const d=addD(start,o);it['m-'+d]={id:'m-'+d,k:'m',d,waist:w,chest:42-o/56,arm:14+o/112,hip:41-o/40}});
+ return it;
+}
+
+</script>
+<script>
 /* 1% · Startup: the main render() loop, demo hook, first tab, launch animation, connecting to saved data. */
 let autoFinT='';
 function render(){
@@ -3275,7 +3344,7 @@ function render(){
   try{bkDraw()}catch(e){}try{notesDraw()}catch(e){}
   $('allEx3').htm=allNames().map(n=>`<option value="${esc(n)}">`).join('');
 }
-if(DEMO){items=demoData();setSync('Demo · sample data');render()}
+if(DEMO){items=demoData();setSync('Demo · sample data');try{document.querySelector('.democ').hidden=true}catch(e){}render()}
 tab(location.hash.slice(1)||'progress');
 window.addEventListener('load',()=>setTimeout(()=>window.scrollTo(0,0),0));
 /* ---------- launch animation "Flip" (fresh open only; tap to skip) ---------- */
