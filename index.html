@@ -3104,7 +3104,9 @@ const bkEvery=()=>+cfg().backupEvery||7;
 const bkLast=()=>+cfg().lastBackup||0;
 function bkAgo(t){if(!t)return'Never';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'Today':d===1?'Yesterday':d+' days ago'}
 const bkDue=()=>Object.keys(items).length>2&&(!bkLast()||Date.now()-bkLast()>bkEvery()*864e5);
-function bkStamp(){const d=new Date();return ymd(d)}
+/* file names like "1% Backup 12-17-2026 6.39 PM" (no / or :, which files can't hold) */
+function bkStamp(){const d=new Date(),p=n=>String(n).padStart(2,'0'),h=d.getHours();
+  return `${p(d.getMonth()+1)}-${p(d.getDate())}-${d.getFullYear()} ${h%12||12}.${p(d.getMinutes())} ${h<12?'AM':'PM'}`}
 
 /* hand a file to the iPhone share sheet when it can take files; otherwise download it */
 async function bkShare(name,type,text){
@@ -3117,7 +3119,7 @@ async function bkShare(name,type,text){
 }
 async function bkSave(){if(REAL){toast('Turn off Demo mode first, so you back up your real log.');return}
   const data={app:'1percent',v:1,at:Date.now(),items:Object.values(items).filter(Boolean)};
-  const ok=await bkShare('1percent-backup-'+bkStamp()+'.json','application/json',JSON.stringify(data));
+  const ok=await bkShare('1% Backup '+bkStamp()+'.json','application/json',JSON.stringify(data));
   if(ok){await put({...cfg(),lastBackup:Date.now()},true);toast('Backup saved');bkDraw();try{renderSettings()}catch(e){}}
 }
 
@@ -3144,7 +3146,7 @@ function bkCsv(){
   }
   return rows.map(r=>r.map(q).join(',')).join('\n');
 }
-async function bkSaveCsv(){await bkShare('1percent-log-'+bkStamp()+'.csv','text/csv',bkCsv())}
+async function bkSaveCsv(){await bkShare('1% Log '+bkStamp()+'.csv','text/csv',bkCsv())}
 
 /* restore: pick a file, check it, confirm, then add it */
 function bkParse(txt){let d;try{d=JSON.parse(String(txt).trim())}catch(_){return null}
