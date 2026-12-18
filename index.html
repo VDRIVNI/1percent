@@ -826,6 +826,14 @@ nav.tabs .lb>span.tx{line-height:1.35;padding:2px 0 3px}
 .demobar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 6px);z-index:60;min-height:34px;padding:0 14px;border-radius:17px;background:#ffc24d;color:#111317;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap}
 body.demo>.wrap,body.demo #settings{padding-top:34px}
 
+/* exercise autocomplete */
+#acP{position:fixed;z-index:70;background:color-mix(in srgb,var(--card) 92%,#fff 8%);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:4px;box-shadow:0 12px 30px rgba(0,0,0,.55);max-width:calc(100vw - 24px)}
+#acP button{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:0 12px;background:none;border:0;border-radius:10px;color:var(--ink,#fff);font-size:16px;text-align:left}
+#acP button+button{border-top:1px solid rgba(255,255,255,.06)}
+#acP button:active{background:rgba(255,255,255,.08)}
+#acP b{color:var(--acc);font-weight:700}#acP small{color:var(--mute);font-size:12px;white-space:nowrap}
+.clrbtn{width:100%;margin-top:18px;min-height:44px;background:none;border:1.5px solid color-mix(in srgb,var(--red) 55%,transparent);color:var(--red);font-weight:700;border-radius:12px}
+
 </style>
 </head>
 <body>
@@ -987,7 +995,7 @@ body.demo>.wrap,body.demo #settings{padding-top:34px}
   </div>
 </section>
 <section class="wrap" id="settings" hidden>
-  <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><button class="gear2" id="sBack" aria-label="Back to 1%" style="font-size:22px">‹</button><h1 style="font-size:40px">Settings</h1><button class="clrq" id="clrToday">Clear today</button></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><button class="gear2" id="sBack" aria-label="Back to 1%" style="font-size:22px">‹</button><h1 style="font-size:40px">Settings</h1></div>
   <div id="setInfo"></div>
   <details class="sg" id="program"><summary><span class="sgi" aria-hidden="true">🏋</span><span class="sgt"><b>Customize workout log</b><span>Your days and their workouts</span></span><i aria-hidden="true">⌄</i></summary>
     <div id="pEd">
@@ -1993,7 +2001,7 @@ $('cog').addEventListener('click',()=>{
   const wire=()=>{const a=$('cgTd'),b=$('cgPg');if(a)a.addEventListener('click',()=>{tab='today';draw()});if(b)b.addEventListener('click',()=>{tab='prog';draw()})};
   const draw=()=>{
     if(tab==='prog'){
-      openSheet(`${tabs()}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span></span><h2 style="font-size:22px">My program</h2><button class="ghost" id="cgX" style="color:var(--acc)">Close</button></div><p class="small mute" style="text-align:center;margin:4px 0 8px">Edit any day, add or delete days, then tap Save program.</p><div id="pEdSlot"></div>`);
+      openSheet(`${tabs()}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span></span><h2 style="font-size:22px">My program</h2><button class="ghost" id="cgX" style="color:var(--acc)">Close</button></div><p class="small mute" style="text-align:center;margin:4px 0 8px">Edit any day, add or delete days, then tap Save program.</p><div id="pEdSlot"></div><button class="clrbtn" id="clrR">Clear today's Reps</button>`);$('clrR').addEventListener('click',()=>clrAsk('reps'));
       renderProg();try{$('allEx3').htm=allNames().map(n=>`<option value="${esc(n)}">`).join('')}catch(e){}
       $('pEdSlot').appendChild($('pEd'));wire();$('cgX').addEventListener('click',closeSheet);return}
     openSheet(`${tabs()}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><button class="ghost" id="cgX">Cancel</button><h2 style="font-size:22px">Edit today</h2><button class="ghost" id="cgOk" style="color:var(--acc)">Done</button></div>
@@ -2004,7 +2012,8 @@ $('cog').addEventListener('click',()=>{
       <button type="submit" style="width:100%;margin-top:8px">+ Add</button></form>
     <datalist id="allEx2">${allNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
     <div class="seg" style="margin-top:16px"><button id="mT" aria-pressed="${mode==='today'}">Just today</button><button id="mS" aria-pressed="${mode==='save'}" ${w.dayId?'':'disabled'}>Save to ${esc(w.name)}</button></div>
-    <p class="small mute" style="text-align:center;margin:8px 0 0">${mode==='today'?'Changes apply to today only. Your template stays the same.':'Changes update your template for every future '+esc(w.name)+'.'}</p>`);
+    <p class="small mute" style="text-align:center;margin:8px 0 0">${mode==='today'?'Changes apply to today only. Your template stays the same.':'Changes update your template for every future '+esc(w.name)+'.'}</p><button class="clrbtn" id="clrR">Clear today's Reps</button>`);
+    $('clrR').addEventListener('click',()=>clrAsk('reps'));
     $('sheet').querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{w.ex.splice(+b.dataset.rm,1);draw()}));
     $('sheet').querySelectorAll('[data-up]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.up;[w.ex[i-1],w.ex[i]]=[w.ex[i],w.ex[i-1]];draw()}));
     const adRead=xtMount('ad','str',{},$('addN'));$('addF').addEventListener('submit',ev=>{ev.preventDefault();const n=$('addN').value.trim();if(!n)return;w.ex.push({n,...adRead(),st:null,added:true});draw()});
@@ -2012,7 +2021,7 @@ $('cog').addEventListener('click',()=>{
     wire();$('cgX').addEventListener('click',closeSheet);
     $('cgOk').addEventListener('click',()=>{
       if(mode==='save'&&w.dayId){const p=clone(prog());delete p.sample;const d=p.days.find(x=>x.id===w.dayId);if(d){d.ex=w.ex.map(e=>{const t=d.ex.find(y=>y.n===(e.sub||e.n));return{n:e.sub||e.n,t:xt(e),s:e.s,r:e.r,l:e.l,d:e.d||0,w:e.w||0,subs:t&&t.subs||[]}});put(p,true)}}
-      pEdHome();$('sheet').classList.remove('op');$('dim').classList.remove('op');commit(w);toast(mode==='save'?'Saved to template':'Today updated');
+      pEdHome();$('sheet').classList.remove('op');$('dim').classList.remove('op');if(mode==='today')w.custom=true;else delete w.custom;commit(w);toast(mode==='save'?'Saved to template':'Today updated');
     });
   };
   draw();
@@ -2786,7 +2795,8 @@ function mDraw(){const c=cfg();$('qStudy').hidden=c.mStudy===false;$('qWork').hi
 $('mCog').addEventListener('click',mSheet);
 function mSheet(){const c=cfg();openSheet(`<div class="mset"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:22px">Mindset settings</h2><button class="ghost" id="msX">Done</button></div>
   <p class="small mute" style="margin:4px 0 10px">Turn off anything that isn't part of your life. Hidden questions don't count against your check-in.</p>
-  ${MSW.map(([k,l])=>`<div class="tog"><span>${l}</span><button class="sw" data-msw="${k}" role="switch" aria-checked="${c[k]!==false}" aria-label="${esc(l)}"></button></div>`).join('')}</div>`);
+  ${MSW.map(([k,l])=>`<div class="tog"><span>${l}</span><button class="sw" data-msw="${k}" role="switch" aria-checked="${c[k]!==false}" aria-label="${esc(l)}"></button></div>`).join('')}</div><button class="clrbtn" id="clrM">Clear today's Mindset</button>`);
+  $('clrM').addEventListener('click',()=>clrAsk('mind'));
   $('msX').addEventListener('click',closeSheet);
   $('sheet').querySelectorAll('[data-msw]').forEach(b=>b.addEventListener('click',async()=>{const k=b.dataset.msw,v=cfg()[k]===false;await put({...cfg(),[k]:v},true);b.setAttribute('aria-checked',v);mDraw()}))}
 
@@ -3005,19 +3015,9 @@ $('pEd').addEventListener('click',e=>{
 });
 $('pSave').addEventListener('click',()=>{
   const p=progRead();
-  draft=null;put(p);toast('Program saved');
+  draft=null;items.prog=p;const sy=syncToday();put(p);if(sy)put(sy,true);toast(sy?'Program saved · today updated':'Program saved');
 });
 document.body.insertAdjacentHTML('beforeend','<datalist id="allEx3"></datalist>');
-
-/* ---------- Clear today (top of Settings): asks first, then erases today's workout, check-in and weigh-in ---------- */
-$('clrToday').addEventListener('click',()=>{
-  openSheet(`<h2 style="font-size:22px">Clear today?</h2><p style="margin:8px 0 0">This erases everything logged today: your workout, cardio, Mindset check-in and weigh-in. Your streak and % go back to how they were this morning.</p>
-   <p class="small mute" style="margin:8px 0 0">Notes stay. You'll get a few seconds to Undo.</p>
-   <button class="pri" id="clrYes" style="width:100%;margin-top:16px;background:var(--red);color:#fff">Yes, clear today</button><button class="ghost" id="clrNo" style="width:100%;margin-top:6px">Cancel</button>`);
-  $('clrNo').addEventListener('click',closeSheet);
-  $('clrYes').addEventListener('click',async()=>{closeSheet();const gone=[],w=W().find(i=>i.d===T);
-    for(const id of ['s-'+T,'c-'+T,w&&w.id])if(id&&items[id])gone.push(await drop(id));
-    draft=null;try{tStop()}catch(e){}render();toast(gone.length?'Today cleared':'Nothing was logged today',gone.length?gone:null)})});
 
 /* ---------- Demo mode: swap in made-up data; the real log is set aside in memory and never saved over ---------- */
 let REAL=null;
@@ -3030,6 +3030,70 @@ function demoSet(on){if(on===!!REAL)return;
   draft=null;render();try{renderSettings()}catch(e){}toast(on?'Demo mode on · nothing you do is saved':'Back to your real log')}
 $('demoSw').addEventListener('click',()=>demoSet(!REAL));
 $('demoBar').addEventListener('click',()=>demoSet(false));
+
+/* today's workout follows the program, unless you finished it or changed it with "Just today". Logged sets are kept. */
+function syncToday(){const s=items['s-'+T];if(!s||s.fin||s.done||s.custom)return null;const pl=planDay(T);
+  const old=s.ex||[],used=new Set();
+  const ex=(pl?pl.ex:[]).map(e=>{const k=old.findIndex((o,i)=>!used.has(i)&&(o.n===e.n||o.sub&&o.sub===e.n));
+    if(k>=0&&old[k].st){used.add(k);return old[k]}if(k>=0)used.add(k);return{...clone(e),st:null}});
+  old.forEach((o,i)=>{if(!used.has(i)&&o.st)ex.push(o)});  // something you already logged stays, even if you took it out
+  return{...s,dayId:pl?pl.id:'',name:pl?pl.name:'Rest day',rest:!pl,ex}}
+
+/* Clear today, one tab at a time: Reps clears only the workout, Mindset clears only the check-in and weigh-in */
+function clrAsk(kind){const reps=kind==='reps';
+  openSheet(`<h2 style="font-size:22px">Clear today's ${reps?'Reps':'Mindset'}?</h2>
+   <p style="margin:8px 0 0">${reps?'This erases today\'s workout: sets, cardio, HIIT, times and rating, and puts today back to your normal plan.':'This erases today\'s Mindset check-in: sleep, food, water, your day, mood, journal and weigh-in.'}</p>
+   <p class="small mute" style="margin:8px 0 0">${reps?'Your Mindset stays':'Your workout stays'} as it is. Notes stay too. You'll get a few seconds to Undo.</p>
+   <button class="pri" id="clrYes" style="width:100%;margin-top:16px;background:var(--red);color:#fff">Yes, clear it</button><button class="ghost" id="clrNo" style="width:100%;margin-top:6px">Cancel</button>`);
+  $('clrNo').addEventListener('click',closeSheet);
+  $('clrYes').addEventListener('click',async()=>{closeSheet();const gone=[];
+    if(reps){if(items['s-'+T])gone.push(await drop('s-'+T));
+      const ov=items.ov&&items.ov.map;if(ov&&T in ov){gone.push(clone(items.ov));const m={...ov};delete m[T];await put({id:'ov',k:'ov',map:m},true)}
+      draft=null;cWv={};try{tStop()}catch(e){}}
+    else{const w=W().find(i=>i.d===T);for(const id of ['c-'+T,w&&w.id])if(id&&items[id])gone.push(await drop(id))}
+    render();toast(gone.length?(reps?'Today\'s Reps cleared':'Today\'s Mindset cleared'):'Nothing logged there today',gone.length?gone:null)})}
+
+</script>
+<script>
+/* 1% · Exercise autocomplete: as you type an exercise name, up to 5 matches show right under the box.
+   Your own exercises (program + history) come first, then a built-in list of common lifts. Tap one to fill it in. */
+const EXLIB=['Squats','Back squat','Front squat','Goblet squat','Hack squat','Smith machine squat','Bulgarian split squat','Split squat','Box squat','Sumo squat','Leg press','Lunges','Walking lunges','Reverse lunges','Step-ups',
+ 'Deadlift','Romanian deadlift','Sumo deadlift','Trap bar deadlift','Stiff-leg deadlift','Single-leg Romanian deadlift','Hip thrust','Glute bridge','Good mornings','Leg curls','Seated leg curl','Lying leg curl','Nordic curl','Leg extensions','Calf raises','Seated calf raise','Standing calf raise','Hip abduction','Hip adduction','Cable kickback',
+ 'Bench press','Incline bench press','Decline bench press','Dumbbell bench press','Incline dumbbell press','Close-grip bench press','Push-ups','Diamond push-ups','Chest fly','Cable fly','Pec deck','Dips','Chest press machine',
+ 'Overhead press','Dumbbell shoulder press','Arnold press','Seated shoulder press','Lateral raises','Cable lateral raise','Front raises','Rear delt fly','Face pulls','Upright row','Shrugs','Dumbbell shrugs',
+ 'Pull-ups','Chin-ups','Lat pulldown','Close-grip lat pulldown','Seated cable row','Seated rows','Barbell row','Bent-over row','Dumbbell row','Single-arm dumbbell row','T-bar row','Pendlay row','Chest-supported row','Machine row','Inverted row','Straight-arm pulldown','Back extensions',
+ 'Bicep curls','Barbell curl','Dumbbell curl','Hammer curls','Preacher curl','Incline dumbbell curl','Cable curl','Concentration curl','EZ-bar curl','Tricep pushdown','Rope pushdown','Skull crushers','Overhead tricep extension','Tricep kickbacks','Tricep dips','Wrist curls',
+ 'Plank','Side plank','Hanging leg raise','Hanging knee raise','Leg raises','Crunches','Cable crunch','Sit-ups','Russian twists','Bicycle crunches','Mountain climbers','Dead bug','Bird dog','Ab wheel rollout','Pallof press','Woodchoppers','Hollow hold','V-ups','Flutter kicks',
+ 'Kettlebell swings','Farmer\'s carry','Clean and press','Power clean','Thrusters','Burpees','Box jumps','Jump squats','Battle ropes','Sled push','Wall balls','Jumping jacks','Jump rope',
+ 'Treadmill','Running','Bike','StairMaster','Rowing','Elliptical','Swimming','Walking','Incline walk','Sprints','Hiking'];
+const acNorm=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function acFind(q){q=acNorm(q);if(q.length<1)return[];const mine=new Set(allNames()),seen=new Set(),out=[];
+  for(const n of [...mine,...EXLIB]){const k=acNorm(n);if(!k||seen.has(k))continue;seen.add(k);
+    let sc=k.startsWith(q)?0:(' '+k).includes(' '+q)?1:k.includes(q)?2:-1;
+    if(sc<0){let i=0;for(const ch of k)if(ch===q[i])i++;if(i===q.length&&q.length>=3)sc=3}  // typos: letters in order, like "sqts"
+    if(sc>=0&&k!==q)out.push([sc-(mine.has(n)?.5:0),k.length,n])}
+  return out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,5).map(x=>x[2])}
+const AC_LISTS=['allEx','allEx2','allEx3'];let acIn=null;
+document.body.insertAdjacentHTML('beforeend','<div id="acP" role="listbox" aria-label="Suggestions" hidden></div>');
+function acHide(){$('acP').hidden=true;acIn=null}
+function acPlace(){const p=$('acP');if(!acIn||p.hidden)return;const r=acIn.getBoundingClientRect(),vv=window.visualViewport,vh=vv?vv.height+vv.offsetTop:innerHeight;
+  p.style.left=r.left+'px';p.style.width=Math.max(r.width,220)+'px';
+  const below=vh-r.bottom,h=p.offsetHeight;p.style.top=(below>=h+8||below>r.top?r.bottom+6:r.top-h-6)+'px'}
+function acShow(inp){const m=acFind(inp.value),p=$('acP');if(!m.length){acHide();return}acIn=inp;
+  const q=acNorm(inp.value);
+  p.innerHTML=m.map(n=>{const k=n.toLowerCase(),i=k.indexOf(q),lb=lastLb(n);
+    const nm=i>=0?esc(n.slice(0,i))+'<b>'+esc(n.slice(i,i+q.length))+'</b>'+esc(n.slice(i+q.length)):esc(n);
+    return `<button type="button" role="option" data-acv="${esc(n)}"><span>${nm}</span>${lb?`<small>${lb} lb last time</small>`:''}</button>`}).join('');
+  p.hidden=false;acPlace()}
+document.addEventListener('focusin',e=>{const t=e.target;if(t.tagName!=='INPUT')return;
+  if(AC_LISTS.includes(t.getAttribute('list'))){t.removeAttribute('list');t.dataset.ac=1;t.setAttribute('autocomplete','off')}  // swap the phone's own list for ours
+  if(t.dataset.ac&&t.value)acShow(t)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.ac&&e.isTrusted)acShow(t)});
+document.addEventListener('focusout',e=>{if(e.target===acIn)setTimeout(()=>{if(document.activeElement!==acIn)acHide()},150)});
+$('acP').addEventListener('pointerdown',e=>e.preventDefault());  // keep the keyboard up while you tap
+$('acP').addEventListener('click',e=>{const b=e.target.closest('[data-acv]');if(!b||!acIn)return;const t=acIn;
+  t.value=b.dataset.acv;acHide();t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));try{hapTick()}catch(e){}});
+document.addEventListener('scroll',acPlace,true);if(window.visualViewport)visualViewport.addEventListener('resize',acPlace);
 
 </script>
 <script>
