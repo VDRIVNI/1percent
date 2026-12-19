@@ -834,6 +834,35 @@ body.demo>.wrap,body.demo #settings{padding-top:34px}
 #acP b{color:var(--acc);font-weight:700}#acP small{color:var(--mute);font-size:12px;white-space:nowrap}
 .clrbtn{width:100%;margin-top:18px;min-height:44px;background:none;border:1.5px solid color-mix(in srgb,var(--red) 55%,transparent);color:var(--red);font-weight:700;border-radius:12px}
 
+/* tempo timer */
+.gi-metro{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9.2%203h5.6l3.7%2018H5.5z%22/%3E%3Cpath%20d%3D%22M12%2016.5l5.5-9%22/%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%227%22%20r%3D%221.6%22%20fill%3D%22%23000%22/%3E%3Cpath%20d%3D%22M7.6%2017h8.8%22/%3E%3C/svg%3E");-webkit-mask-image:var(--m);mask-image:var(--m)}
+.tmb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;min-height:44px;padding:0 14px;border-radius:14px;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);color:var(--acc)}
+.tpr{text-align:center;padding-bottom:6px}
+.tph{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:var(--mute)}
+.tph span{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tpRing{display:block;width:100%;height:auto}
+.tpw{position:relative;width:min(300px,78vw);margin:6px auto 12px}
+.tpc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.tpc b{font:600 13px Inter,sans-serif;letter-spacing:.2em}
+.tpc strong{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:76px;line-height:.95;color:var(--ink,#f2f3f5)}
+.tpc strong.sm{font-size:52px}
+.tpc small{font-size:13px;color:var(--mute)}
+.tpchips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.tpchips button{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid #2f323a;background:none;color:#c9ccd6;font-size:14px}
+.tpchips button b{color:var(--c);font-weight:700}
+.tpchips button.on{background:var(--c);border-color:var(--c);color:#111317}.tpchips button.on b{color:#111317}
+.tppre{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tppre button{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid #2f323a;background:none;color:#9da3b3;font-size:12px}
+.tppre button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.tppre .small{width:100%;margin-top:2px}
+.tprep{margin-top:14px;font-size:17px;color:var(--mute)}
+.tprep b{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:28px;color:var(--ink,#f2f3f5)}
+.tpdash{display:flex;justify-content:center;gap:5px;margin-top:8px}
+.tpdash i{width:18px;height:6px;border-radius:3px;background:#2f323a}.tpdash i.d{background:#5fd38d}.tpdash i.c{background:var(--acc)}
+.tpbtns{display:flex;gap:10px;margin-top:18px}.tpbtns button{flex:1;min-height:50px}
+.tmb .gi{width:20px;height:20px}
+.tpbtns .ghost{border:1px solid #2f323a;border-radius:14px}
+
 </style>
 </head>
 <body>
@@ -1853,7 +1882,7 @@ function renderToday(){
     </div>
     ${openI===i&&simple()?`<div class="ed">${e.st?`<div class="undo" style="margin-top:0"><button class="ghost" data-act="reset">↺ Undo ${e.st==='sk'?'skip':'done'}</button></div>`:''}${e.added?`<div class="undo"><button class="ghost" data-act="rm" style="color:var(--red)">Remove from today</button></div>`:''}</div>`:openI===i?`<div class="ed">
       ${e.st==='sk'?`<div class="why"><div class="small mute">Why did you skip it? (optional)</div><div class="chips">${['Back','No time','Equipment','Felt off'].map(w=>`<button data-why="${w}" aria-pressed="${e.why===w}">${w}</button>`).join('')}</div></div>`
-      :`<div class="steps">${XT[xt(e)].f.map(([f,l,v])=>`<div class="stp"><span class="small mute">${l}</span><div><button data-f="${f}" data-v="${-v}" aria-label="Less ${l}">−</button><b>${esc(n1(e[f]))}</b><button data-f="${f}" data-v="${v}" aria-label="More ${l}">+</button></div></div>`).join('')}</div>
+      :`<div class="steps">${XT[xt(e)].f.map(([f,l,v])=>`<div class="stp"><span class="small mute">${l}</span><div><button data-f="${f}" data-v="${-v}" aria-label="Less ${l}">−</button><b>${esc(n1(e[f]))}</b><button data-f="${f}" data-v="${v}" aria-label="More ${l}">+</button></div></div>`).join('')}</div>${tempoOK(e)?`<button class="tmb" data-act="tempo" aria-label="Tempo timer for ${esc(e.n)}"><i class="gi gi-metro" aria-hidden="true"></i>Tempo timer</button>`:''}
       ${e.l&&prior&&e.l>prior?`<div class="small" style="color:var(--gold);margin-top:6px">↑ Above your best of ${prior} lb. PR if completed.</div>`:''}`}
       ${e.st?`<div class="undo"><button class="ghost" data-act="reset">↺ Undo ${e.st==='sk'?'skip':'done'}</button></div>`:''}
       ${e.added?`<div class="undo"><button class="ghost" data-act="rm" style="color:var(--red)">Remove from today</button></div>`:''}
@@ -1922,6 +1951,7 @@ list.addEventListener('click',e=>{
   if(b.dataset.f){const f=b.dataset.f;if(!x.t)x.t=xt(x);x[f]=Math.max(0,n1((+x[f]||0)+ +b.dataset.v));commit(s)}
   else if(b.dataset.why){x.why=x.why===b.dataset.why?'':b.dataset.why;commit(s)}
   else if(b.dataset.act==='sub')openSub(i);
+  else if(b.dataset.act==='tempo')tempoOpen(i);
   else if(b.dataset.act==='reset'){x.st=null;x.why='';commit(s)}
   else if(b.dataset.act==='rm'){s.ex.splice(i,1);openI=-1;commit(s);toast('Removed '+x.n)}
 });
@@ -2686,6 +2716,100 @@ $('hGo').addEventListener('click',()=>{if(ht.phase==='count')return;if(['work','
 $('hStop').addEventListener('click',hStop);
 $('hPanel').addEventListener('click',e=>{const k=e.target.closest('[data-hk]');if(k){const c=hc(),key=k.dataset.hk,v=Math.max(key==='r'?0:key==='n'?1:5,c[key]+ +k.dataset.hv);hSave({[key]:Math.min(key==='n'?50:600,v)})}});
 document.addEventListener('click',e=>{if(e.target.closest('#hToggle')){const s=clone(session());s.hiit=!s.hiit;saveSess(s);if(s.hiit)toast('HIIT on. Tap ⚡ for the timer.')}});
+
+</script>
+<script>
+/* 1% · Tempo timer: optional guided reps for controlled lifts (curls, raises, RDLs, presses, rows).
+   Tempo = [lower, hold at bottom, lift, pause at top] in seconds. Your pick is remembered per exercise in cfg.tempo. */
+const TEMPO_FIT=[
+  [/wrist/i,[2,0,1,0]],
+  [/curl(?!.*leg)|preacher|hammer/i,[3,1,1,0]],
+  [/leg curl|leg ext|hamstring curl/i,[3,0,1,1]],
+  [/pushdown|push-down|kickback|skull|tricep|overhead ext/i,[2,1,1,1]],
+  [/lateral|front raise|rear delt|fly|flye|pec deck|face pull/i,[2,0,1,1]],
+  [/calf/i,[2,2,1,1]],
+  [/romanian|rdl|stiff|good morning|hyperext|back ext/i,[3,1,1,0]],
+  [/row|pull-?up|chin-?up|pulldown|pull down/i,[2,0,1,2]],
+  [/squat|leg press|split squat|hip thrust|glute bridge/i,[3,1,1,0]],
+  [/bench|press|push-?up|dip|shrug/i,[3,1,1,0]]];
+const TEMPO_NO=/carr|walk|jump|swing|clean|snatch|sprint|burpee|thruster|mountain|jack|rope|sled|wall ball|plank|hold/i;
+const tempoFit=n=>{if(TEMPO_NO.test(n))return null;const f=TEMPO_FIT.find(([r])=>r.test(n));return f?f[1]:null};
+const tempoOK=e=>xt(e)==='str'&&!!tempoFit(e.n);
+const TPH=[['Lower','#ff8a5c','slow and controlled'],['Hold','#ffc24d','hold it at the bottom'],['Lift','#5fd38d','drive it up'],['Top','#b6bac7','squeeze at the top']];
+const TPRE=[['Controlled',[3,1,1,0]],['Slow negative',[4,1,1,0]],['Pause reps',[2,2,2,0]]];
+let TP=null;
+
+function tempoOpen(i){
+  const e=session().ex[i],saved=(cfg().tempo||{})[e.n];
+  TP={i,n:e.n,reps:Math.max(1,+e.r||10),sets:Math.max(1,+e.s||3),set:1,t:(saved||tempoFit(e.n)||[3,1,1,0]).slice(),st:'idle',t0:0,off:0,rep:0,ph:-1,sec:-1,I:0};
+  openSheet(`<div id="tpR" class="tpr">
+    <div class="tph"><span id="tpHd"></span><button class="ghost" id="tpX" aria-label="Close tempo timer">✕</button></div>
+    <div class="tpw"><svg id="tpRing" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    <div class="tpc" id="tpC" aria-live="polite"><b id="tpPh"></b><strong id="tpN"></strong><small id="tpSub"></small></div></div>
+    <div class="tpchips" id="tpChips"></div>
+    <div class="tppre" id="tpPre"></div>
+    <div class="tprep"><span id="tpRep"></span><div id="tpDash" class="tpdash"></div></div>
+    <div class="tpbtns" id="tpB"></div>
+  </div>`);
+  $('tpX').addEventListener('click',tempoClose);
+  $('tpR').addEventListener('click',tempoClick);
+  tempoDraw();
+}
+function tempoClose(){tempoStop();TP=null;closeSheet()}
+function tempoStop(){if(TP){clearInterval(TP.I);TP.I=0}if(!(typeof tm!=='undefined'&&tm.run))wake(false)}
+const tpRepLen=()=>TP.t.reduce((a,b)=>a+b,0)||1;
+function tempoSave(){const c=clone(cfg());c.tempo={...(c.tempo||{}),[TP.n]:TP.t.slice()};put(c,true)}
+function tempoClick(ev){const b=ev.target.closest('button');if(!b||!TP)return;
+  if(b.dataset.tpc!=null&&TP.st==='idle'){const k=+b.dataset.tpc;TP.t[k]=(TP.t[k]+1)%7;if(!tpRepLen())TP.t[k]=1;tempoSave();return tempoDraw()}
+  if(b.dataset.tpp!=null&&TP.st==='idle'){TP.t=TPRE[+b.dataset.tpp][1].slice();tempoSave();return tempoDraw()}
+  const a=b.dataset.tpa;if(!a)return;unlock();
+  if(a==='go'){TP.st='ready';TP.t0=Date.now();TP.rep=0;TP.ph=-1;TP.sec=-1;wake(true);clearInterval(TP.I);TP.I=setInterval(tempoTick,100);tempoTick()}
+  else if(a==='pause'){TP.st='paused';TP.off=Date.now()-TP.t0;clearInterval(TP.I);tempoDraw()}
+  else if(a==='resume'){TP.st='run';TP.t0=Date.now()-TP.off;TP.I=setInterval(tempoTick,100);tempoTick()}
+  else if(a==='end'){tempoStop();TP.st='idle';tempoDraw()}
+  else if(a==='next'){TP.set=Math.min(TP.sets,TP.set+1);TP.st='idle';tempoDraw()}
+  else if(a==='done'){const i=TP.i;tempoClose();try{setSt(i,'dn')}catch(e){}}
+}
+function tempoTick(){if(!TP||!$('tpR')){tempoStop();return}
+  const now=Date.now();
+  if(TP.st==='ready'){const left=3-(now-TP.t0)/1000;const s=Math.ceil(left);
+    if(s!==TP.sec){TP.sec=s;if(s>0)tone(660,.08,.18)}
+    if(left>0)return tempoDraw();TP.st='run';TP.t0=now;TP.sec=-1}
+  if(TP.st!=='run')return;
+  const L=tpRepLen(),el=(now-TP.t0)/1000,rep=Math.floor(el/L);
+  if(rep>=TP.reps){tempoStop();TP.st='setdone';tone(880,.12,.3);tone(1175,.18,.3,.14);try{hapTick()}catch(e){}
+    if(tcfg().auto){try{tStart(restFor(session().ex[TP.i]))}catch(e){}}return tempoDraw()}
+  let into=el-rep*L,ph=0;while(ph<3&&(into>=TP.t[ph]||!TP.t[ph])){into-=TP.t[ph];ph++}
+  const sec=Math.ceil(TP.t[ph]-into);
+  if(ph!==TP.ph||rep!==TP.rep){TP.ph=ph;TP.rep=rep;TP.sec=sec;tone(ph===2?880:ph===0?520:700,.1,.25);try{hapTick()}catch(e){}}
+  else if(sec!==TP.sec){TP.sec=sec;tone(440,.05,.1)}
+  tempoDraw(into)}
+function tempoDraw(into){if(!TP||!$('tpR'))return;const T=TP.t,L=tpRepLen(),C=2*Math.PI*86,st=TP.st;
+  $('tpHd').textContent=`${TP.n} · Set ${TP.set} of ${TP.sets}`;
+  let ring='<circle cx="100" cy="100" r="86" fill="none" stroke="#24262c" stroke-width="12"/>',acc=0;
+  T.forEach((v,k)=>{if(!v)return;const len=C*v/L;ring+=`<circle cx="100" cy="100" r="86" fill="none" stroke="${TPH[k][1]}" stroke-width="12" opacity=".25" stroke-dasharray="0 ${(C*acc/L).toFixed(1)} ${len.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/>`;acc+=v});
+  if((st==='run'||st==='paused')&&TP.ph>=0){const done=T.slice(0,TP.ph).reduce((a,b)=>a+b,0)+(into!=null?into:(T[TP.ph]-TP.sec));
+    ring+=`<circle cx="100" cy="100" r="86" fill="none" stroke="${TPH[TP.ph][1]}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.max(.1,C*done/L).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/>`}
+  $('tpRing').innerHTML=ring;
+  const P=$('tpPh'),N=$('tpN'),S=$('tpSub');
+  if(st==='idle'){P.textContent='TEMPO';P.style.color='var(--acc)';N.textContent=T.join('-');N.className='sm';S.textContent=`${L} s a rep · ${L*TP.reps} s a set`}
+  else if(st==='ready'){P.textContent='GET READY';P.style.color='#ffc24d';N.textContent=Math.max(1,TP.sec);N.className='';S.textContent='Start at the top'}
+  else if(st==='setdone'){const all=TP.set>=TP.sets;P.textContent=all?'ALL SETS DONE':'SET DONE';P.style.color='#5fd38d';N.textContent='✓';N.className='';S.textContent=tcfg().auto?'Rest timer started':'Nice and controlled'}
+  else{const ph=TPH[Math.max(0,TP.ph)];P.textContent=ph[0].toUpperCase();P.style.color=ph[1];N.textContent=Math.max(1,TP.sec);N.className='';S.textContent=st==='paused'?'Paused':ph[2]}
+  const edit=st==='idle';
+  $('tpChips').innerHTML=TPH.map((p,k)=>`<button data-tpc="${k}" class="${(st==='run'||st==='paused')&&TP.ph===k?'on':''}" ${edit?'':'tabindex="-1"'} style="--c:${p[1]}" aria-label="${p[0]} ${T[k]} seconds${edit?', tap to change':''}">${p[0]} <b>${T[k]}</b></button>`).join('');
+  $('tpPre').innerHTML=edit?TPRE.map(([n,v],k)=>`<button data-tpp="${k}" aria-pressed="${v.join()===T.join()}">${n}</button>`).join('')+'<span class="small mute">Tap a number to change it</span>':'';
+  const r=st==='setdone'?TP.reps:st==='run'||st==='paused'?TP.rep+1:0;
+  $('tpRep').innerHTML=st==='idle'||st==='ready'?`<b>${TP.reps}</b> reps`:`Rep <b>${Math.min(r,TP.reps)}</b> of ${TP.reps}`;
+  $('tpDash').innerHTML=Array.from({length:Math.min(TP.reps,20)},(_,k)=>`<i class="${k<r-(st==='setdone'?0:1)?'d':k===r-1&&st!=='setdone'?'c':''}"></i>`).join('');
+  $('tpB').innerHTML=st==='idle'?`<button class="pri" data-tpa="go">▶ Start set ${TP.set}</button>`
+   :st==='ready'||st==='run'?`<button class="ghost" data-tpa="pause" ${st==='ready'?'disabled':''}>Pause</button><button class="ghost" data-tpa="end">End set</button>`
+   :st==='paused'?`<button class="pri" data-tpa="resume">Resume</button><button class="ghost" data-tpa="end">End set</button>`
+   :TP.set>=TP.sets?`<button class="pri" data-tpa="done">Mark ${esc(TP.n)} done</button><button class="ghost" data-tpa="end">Close</button>`
+   :`<button class="pri" data-tpa="next">Next set</button><button class="ghost" id="tpX2">Close</button>`;
+  const x2=$('tpX2');if(x2)x2.addEventListener('click',tempoClose);
+  if(TP.set>=TP.sets&&st==='setdone'){const e=$('tpB').querySelector('[data-tpa="end"]');if(e)e.dataset.tpa='',e.addEventListener('click',tempoClose)}
+}
 
 </script>
 <script>
