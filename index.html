@@ -1730,10 +1730,12 @@ function session(){
   if(items['s-'+T])return items['s-'+T];
   const p=planDay(T);
   /* rebuild an untouched draft if the plan changed under it (data finished loading, a day switch, a program edit) */
-  if(!draft||draft.d!==T||(!draft.custom&&!draft.ex.some(e=>e.st)&&draft.dayId!==(p?p.id:'')))draft=mk(p);
+  if(!draft||draft.d!==T||(!draft.custom&&!draft.ex.some(e=>e.st)&&draft.sig!==planSig(p)))draft=mk(p);
   return draft;
 }
-function mk(p){return{id:'s-'+T,k:'s',d:T,dayId:p?p.id:'',name:p?p.name:'Rest day',rest:!p,ex:p?clone(p.ex).map(e=>({...e,st:null})):[],extras:[],done:false}}
+/* fingerprint of a plan day: same id but different exercises (e.g. the starter program shown before your data loads) still counts as changed */
+const planSig=p=>p?p.id+'|'+p.name+'|'+p.ex.map(e=>[e.n,e.s,e.r,e.l,e.t].join(':')).join(','):'';
+function mk(p){return{id:'s-'+T,k:'s',d:T,sig:planSig(p),dayId:p?p.id:'',name:p?p.name:'Rest day',rest:!p,ex:p?clone(p.ex).map(e=>({...e,st:null})):[],extras:[],done:false}}
 /* cardio scroll wheels; picks survive re-renders until you log */
 let cWv={};
 function cWheels(sel,cd){const k=id=>cWv[sel+id],v=(id,d)=>k(id)??d;
