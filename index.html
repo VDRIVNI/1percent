@@ -209,8 +209,9 @@ header.top{border-bottom:2px dashed #3a3f48;padding-bottom:14px}
 .hyb{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:34px;line-height:1;margin-top:2px}
 #hyC{width:100%;height:110px;display:block;margin:10px 0 6px}
 .bets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.bets div{background:var(--card);border-radius:14px;padding:10px 12px}
-.bets .big{font-size:28px;color:var(--acc)}
+.bets>div{background:var(--card);border-radius:14px;padding:9px 12px 10px}
+.bets .big{font-size:24px;line-height:1.05;color:var(--acc)}
+.bets .small{font-size:13px;line-height:1.2;white-space:nowrap;margin-top:2px}
 #wChart{width:100%;height:250px;display:block;margin-top:10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 .row>div{flex:1 1 120px}
@@ -1799,7 +1800,7 @@ function renderBetter(){
   $('hyL').textContent='This year ('+T.slice(0,4)+')';
   $('hyN').textContent=pctTxt(Y.pct);
   $('hyS').textContent=`${Y.done} day${Y.done===1?'':'s'} showed up · ${Y.miss} missed · ${Y.m.toFixed(2)}× the person who started`;
-  $('bets').innerHTML=[['This month',M],['Past 12 months',R],['All time',A]].map(([l,b])=>`<div><div class="big">${pctTxt(b.pct)}%</div><div class="small mute">${l}</div></div>`).join('');
+  $('bets').innerHTML=[['This month',M],['12 months',R],['All time',A]].map(([l,b])=>`<div><div class="big">${pctTxt(b.pct)}%</div><div class="small mute">${l}</div></div>`).join('');
   const sv=$('hyC'),W=sv.clientWidth||320,H=110,ser=Y.ser;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
   if(ser.length<2){sv.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="#3a1306">Your curve starts with your first logged day</text>`;return}
   const lo=Math.min(1,...ser.map(p=>p[1])),hi=Math.max(1.05,...ser.map(p=>p[1])),X=i=>4+i/(ser.length-1)*(W-8),Yp=v=>H-6-(v-lo)/(hi-lo)*(H-14);
