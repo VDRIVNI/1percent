@@ -1728,7 +1728,9 @@ function autoFin(){const fin=[];for(const s of S()){if(s.d>=T||s.rest||s.done)co
 /* ---------- today ---------- */
 function session(){
   if(items['s-'+T])return items['s-'+T];
-  if(!draft||draft.d!==T){const p=planDay(T);draft=mk(p)}
+  const p=planDay(T);
+  /* rebuild an untouched draft if the plan changed under it (data finished loading, a day switch, a program edit) */
+  if(!draft||draft.d!==T||(!draft.custom&&!draft.ex.some(e=>e.st)&&draft.dayId!==(p?p.id:'')))draft=mk(p);
   return draft;
 }
 function mk(p){return{id:'s-'+T,k:'s',d:T,dayId:p?p.id:'',name:p?p.name:'Rest day',rest:!p,ex:p?clone(p.ex).map(e=>({...e,st:null})):[],extras:[],done:false}}
@@ -1861,7 +1863,9 @@ $('daySel').addEventListener('change',e=>{
   const p=prog(),d=v.startsWith('__')?null:p.days.find(x=>x.id===v),planned=planDay(T);
   const old=items['s-'+T];e.target.value='';
   const apply=(extra)=>{const s=mk(d);if(v==='__life'){s.life=true;s.name='Life happened'}if(v==='__noshow'){s.noshow=true;s.name='No show'}Object.assign(s,extra||{});
-    if(old)put(s);else{draft=s;render()}openI=-1;
+    /* remember today's pick so it survives closing the app, even before any set is logged */
+    if(!v.startsWith('__')||v==='__rest'){const ov={...((items.ov&&items.ov.map)||{})};ov[T]=d?d.id:'';put({id:'ov',k:'ov',map:ov},true)}
+    if(old||s.life||s.noshow)put(s);else{draft=s;render()}openI=-1;
     toast(d?'Switched to '+d.name:v==='__life'?'Life happened today. No guilt.':v==='__noshow'?'Logged honestly. Tomorrow\'s a new link.':'Rest day today',old||null)};
   if(d&&planned&&planned.id!==d.id)swapSheet(planned,d,apply);else apply();
 });
