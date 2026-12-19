@@ -965,6 +965,21 @@ body.tpon{overflow:hidden}
 /* room so the last card scrolls clear of the floating buttons */
 body:has(#bodyFab:not([hidden])) main{padding-bottom:84px}
 
+/* timer popup: same frame as the body popup, springs from the stopwatch (bottom right) */
+#tDim{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);opacity:0;transition:opacity .3s}
+#tDim.on{opacity:1}
+#tPanel.tpop{inset:auto;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 56px);bottom:84px;z-index:81;justify-content:safe center;overflow-y:auto;overscroll-behavior:contain;
+ border-radius:30px;padding:12px 18px 20px;background:linear-gradient(160deg,rgba(44,56,52,.6),rgba(20,26,25,.74));-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
+ border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 30px 70px rgba(0,0,0,.55);
+ transform-origin:calc(100% - 30px) calc(100% + 60px);transform:scale(.15);opacity:0;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.lefty #tPanel.tpop{transform-origin:30px calc(100% + 60px)}
+#tPanel.tpop.on{transform:none;opacity:1}
+#tPanel.tpop.drag{transition:none}
+#tPanel.tpop .bgrab{position:absolute;top:12px;left:50%;margin:0 0 0 -22px}
+#tPanel.tpop #tClose{display:none}
+#tPanel.tpop .bring{width:min(74vw,42vh,300px)}
+#tPanel.tpop .tpre,#tPanel.tpop .tctl{width:100%}
+
 </style>
 </head>
 <body>
@@ -2963,13 +2978,14 @@ function bodyOpen(){const wm=weekMus(),day=Math.round((parse(T)-parse(mon(T)))/8
 function bodyClose(){const p=$('bodyPop');p.classList.remove('on');$('bodyFab').classList.remove('gone');setTimeout(()=>{if(!p.classList.contains('on'))p.hidden=true},450)}
 $('bodyFab').addEventListener('click',bodyOpen);
 $('bodyPop').querySelector('.bpdim').addEventListener('click',bodyClose);
-{const pn=$('bodyPn');let y0=null,dy=0,go=false;
+function swipeClose(pn,close){let y0=null,dy=0,go=false;
  pn.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;go=false});
  pn.addEventListener('pointermove',e=>{if(y0==null)return;dy=e.clientY-y0;
    if(!go){const top=pn.scrollTop<=0,bot=pn.scrollTop+pn.clientHeight>=pn.scrollHeight-1;if(Math.abs(dy)>8&&((dy>0&&top)||(dy<0&&bot))){go=true;pn.classList.add('drag');try{pn.setPointerCapture(e.pointerId)}catch(_){}}else return}
    e.preventDefault();pn.style.transform=`translateY(${dy}px) scale(${1-Math.min(.06,Math.abs(dy)/2000)})`;pn.style.opacity=1-Math.min(.5,Math.abs(dy)/500)});
- const end=()=>{if(go){pn.classList.remove('drag');pn.style.transform='';pn.style.opacity='';if(Math.abs(dy)>80)bodyClose()}y0=null;go=false};
+ const end=()=>{if(go){pn.classList.remove('drag');pn.style.transform='';pn.style.opacity='';if(Math.abs(dy)>80)close()}y0=null;go=false};
  pn.addEventListener('pointerup',end);pn.addEventListener('pointercancel',end)}
+swipeClose($('bodyPn'),bodyClose);
 
 /* ---------- rest day: "Good day to catch up" (folds open) ---------- */
 let CU_OPEN=false;
@@ -2981,6 +2997,15 @@ function catchUpHtml(s){const day=(parse(T).getDay()+6)%7;if(day<2)return'';cons
    <p>Adds it to Light lift at about 60% of your usual weight.</p></div></div></div>`}
 function catchUpAdd(n){const s=clone(session());if(s.ex.some(e=>e.n===n))return;const t=guessT(n),lb=lastLb(n)||0;
   s.light=true;s.ex.push(t==='hold'?{n,t,s:3,r:30,l:0,st:null,added:true}:{n,t:'str',s:3,r:12,l:lb?Math.max(5,Math.round(lb*.6/5)*5):0,st:null,added:true});put(s);toast(n+' added to Light lift')}
+
+/* ---------- timer as a frosted popup (same size and spring as the body one) ---------- */
+{const pn=$('tPanel'),dim=document.createElement('div');dim.id='tDim';dim.hidden=true;pn.before(dim);pn.classList.add('tpop');
+ const g=document.createElement('div');g.className='bgrab';g.setAttribute('aria-hidden','true');pn.prepend(g);
+ let tt=0;const open=()=>{clearTimeout(tt);dim.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{pn.classList.add('on');dim.classList.add('on')}))};
+ const shut=()=>{pn.classList.remove('on');dim.classList.remove('on');tt=setTimeout(()=>{pn.hidden=true;dim.hidden=true;tDraw()},330)};
+ new MutationObserver(()=>{if(!pn.hidden&&!pn.classList.contains('on'))open()}).observe(pn,{attributes:true,attributeFilter:['hidden']});
+ $('tClose').addEventListener('click',e=>{e.stopImmediatePropagation();shut()},true);
+ dim.addEventListener('click',shut);swipeClose(pn,shut)}
 
 </script>
 <script>
