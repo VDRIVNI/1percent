@@ -915,6 +915,9 @@ body.tpon{overflow:hidden}
 .strow .dayhead .dhb{display:flex;gap:8px}
 .strow .dayhead button{min-width:56px;min-height:58px;border-radius:16px}
 .bnr .bnl b{color:#fff;font-weight:800;letter-spacing:.02em}
+.strow.inrest{display:none}
+.rqrow{display:flex;align-items:center;gap:12px}.rqrow .rq{flex:1}
+.rcog{flex:none;width:46px;height:46px;padding:0;border-radius:14px;background:rgba(255,255,255,.07);font-size:19px;display:grid;place-items:center}
 
 </style>
 </head>
@@ -935,7 +938,6 @@ body.tpon{overflow:hidden}
   <div id="sampleNote" class="small mute" style="text-align:center" hidden>Sample program. Put in your own under Settings.</div>
   <div id="limChip"></div>
   <div class="strow"><div id="wkStartW"></div><div class="dayhead"><span class="dhs" aria-hidden="true"></span><div class="dht"><div class="mute small" id="tDate"></div><h1 id="tName">Today</h1></div><div class="dhb"><button aria-label="How to log" id="helpB" aria-expanded="false">?</button><button aria-label="Edit today's workout" id="cog" style="font-size:22px;padding:0 12px">⚙</button></div></div></div>
-  <div id="rtCard"></div>
   <div id="doneBar"></div>
   <div id="restCard"></div>
   <div id="pinW"></div>
@@ -1907,7 +1909,7 @@ function renderToday(){
    $('feelW').innerHTML=s.rest||simple()?'':`<div class="card feel"><h3 style="margin:0 0 8px;font-size:17px">How was your workout?</h3><div class="seg">${F.map((t,i)=>`<button data-feel="${i}" aria-pressed="${fv===i}">${t}</button>`).join('')}</div></div>`;}
   if(s.rest||cfg().showHiit!==true)$('hToggleW').innerHTML='';else $('hToggleW').innerHTML=`<button class="htog" id="hToggle" aria-pressed="${!!s.hiit}"><span class="l"><span class="bolt">⚡</span>${s.hiitLog&&s.hiitLog.length?'HIIT WORKOUT · '+rnd(s.hiitLog.reduce((a,h)=>a+h.n,0))+' COMPLETED':'HIIT workout today'}</span><span class="sw" aria-hidden="true" style="${s.hiit?'background:#9b6bff':''}"></span></button>`;
   if(typeof hDraw==='function')try{hDraw()}catch(e){}
-  realTalk();
+  $('wkStartW').parentNode.classList.toggle('inrest',!!(s.rest&&!s.noshow));
   if(s.rest){
     $('wkStartW').innerHTML='';$('exList').innerHTML='';$('pbarW').hidden=true;$('helpB').hidden=true;$('hint').hidden=true;$('addEx').hidden=true;$('doneBar').innerHTML='';
     if(s.noshow){const R=['Tired','Low mood','Stressed','No motivation','Overthinking','Other'];
@@ -1917,7 +1919,7 @@ function renderToday(){
       <button class="pri" id="nsLog" style="width:100%;margin-top:14px;background:#e04848;color:#fff">${s.logged?'Logged ✓':'Log no show'}</button></div>`;return}
     const q=s.life?'Work, errands, or just no time. It happens. This day won\'t count against you, and your streak stays safe.':s.q||(s.q=pick(Q.rest));
     const opts=['Walk','Walk the dogs','Yoga','Light jog'],act=recActive(s),lbl=s.life?'Life day':act?'Active rest day':'Rest day';
-    $('restCard').innerHTML=`<div class="card rest${s.life?' life':''}">${s.life?'<div class="big">Life happened</div>':''}<p class="rq">${esc(q)}</p>
+    $('restCard').innerHTML=`<div class="card rest${s.life?' life':''}">${s.life?'<div class="big">Life happened</div>':''}<div class="rqrow"><p class="rq">${esc(q)}</p><button class="rcog" id="rCog" aria-label="Edit today's workout">⚙</button></div>
       <div class="rlab">${s.life?'Squeezed something in anyway? (optional)':'Active recovery · optional'}</div>
       <div class="rtiles">${REC.map(([k,n,c])=>{const on=k==='light'?!!s.light:!!(s.rec&&s.rec[k]);return`<button class="rtile" data-rk="${k}" aria-pressed="${on}" style="--rc:${c}"><span class="ric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${RIC[k]}</svg></span><b>${n}</b><small>${on?(k==='light'?'On':s.rec[k].m+' min'):'Tap to add'}</small></button>`}).join('')}</div>
       ${REC.filter(([k])=>k!=='light'&&s.rec&&s.rec[k]).map(([k,n,c,areas])=>`<div class="rdet" style="--rc:${c}"><div class="small">${n} · minutes</div><div class="chips">${[5,10,15,20,30,45].map(m=>`<button data-rm="${k}:${m}" aria-pressed="${s.rec[k].m===m}">${m}</button>`).join('')}</div>
@@ -1964,6 +1966,7 @@ $('daySel').addEventListener('change',e=>{
 });
 $('restCard').addEventListener('click',e=>{
   const s=session();
+  if(e.target.closest('#rCog')){$('cog').click();return}
   const rk=e.target.closest('[data-rk]');if(rk){const k=rk.dataset.rk;if(k==='light')s.light=!s.light;else{s.rec={...(s.rec||{})};if(s.rec[k])delete s.rec[k];else s.rec[k]={m:k==='st'?10:10,a:[]}}put(s);return}
   const rm=e.target.closest('[data-rm]');if(rm){const[k,m]=rm.dataset.rm.split(':');s.rec[k].m=+m;put(s);return}
   const ra=e.target.closest('[data-ra]');if(ra){const[k,a]=ra.dataset.ra.split(':');const L=s.rec[k].a||[];s.rec[k].a=L.includes(a)?L.filter(y=>y!==a):[...L,a];put(s);return}
@@ -2030,12 +2033,11 @@ function setSt(i,st){
 
 /* manual workout clock: Start at the top, End at the bottom */
 function wkDraw(s){
-  const run=s.mStart&&!s.ended, go=!s.mStart&&!s.start, top=(go||run)&&RT[0];
-  const note=`<span class="wknote">${top?esc(top[1]):go?''+(hints()?'Tap after your warm-up':'')+'':(hints()?'Tap when you finish':'')}</span>`;
+  const run=s.mStart&&!s.ended, go=!s.mStart&&!s.start;
+  const note=hints()?`<span class="wknote">${go?'Tap after your warm-up':'Tap when you finish'}</span>`:'';
   $('wkStartW').innerHTML=go?`<button class="wkgo" id="wkGo"><span class="wkl"><span aria-hidden="true">▶</span> Start workout</span>${note}</button>`
     :run?`<button class="wkgo wkon" id="wkJump"><span class="wkl"><span aria-hidden="true">●</span> Workout in progress</span><span class="wknote">Started ${fmtClock(s.start)}${hints()?' · Log workout at the bottom when you finish':''}</span></button>`:'';
   wLogDraw(s);
-  $('rtCard').innerHTML=rtHtml(top?RT.slice(1):RT);
 }
 $('wkStartW').addEventListener('click',e=>{
   if(e.target.closest('#wkGo')){unlock();const s=clone(session());s.start=Date.now();s.mStart=true;s.ended=false;draft=null;put(s);toast('Workout started. Let\'s go.')}
@@ -2154,25 +2156,6 @@ function celebrate(s){
   setTimeout(()=>$('celX').focus(),1900);
 }
 $('celX').addEventListener('click',()=>{$('cel').classList.remove('op','go')});
-
-/* real talk (RT = today's notes; the first one rides inside the Start button / workout clock) */
-let RT=[];
-const rtHtml=l=>l.map(([h,p])=>`<div class="card rt" style="${h==='Win'?'border-color:#1f5a35;background:#122219':''}"><h3 style="${h==='Win'?'color:var(--grn)':''}">${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
-function realTalk(){
-  const out=[];let missed=0,skips={},wins=0,sched=0;
-  const first=S().map(s=>s.d).sort()[0]||T;
-  for(let k=1;k<=7;k++){const d=new Date();d.setDate(d.getDate()-k);const ds=ymd(d);if(ds<first)break;const p=planDay(ds),s=items['s-'+ds];
-    if(p){sched++;if(!s||!s.done)missed++;else wins++}
-    if(s)s.ex.forEach(e=>{if(e.st==='sk')skips[e.n]=(skips[e.n]||0)+1});}
-  const totSk=Object.values(skips).reduce((a,b)=>a+b,0),top=Object.entries(skips).sort((a,b)=>b[1]-a[1])[0];
-  const hasData=S().length>0;
-  if(hasData&&missed>=2)out.push(['Real talk',`${missed} planned workouts missed in the last 7 days. At this rate that's about ${missed*4} sessions a month. One today gets it back on track.`]);
-  if(top&&top[1]>=2)out.push(['Pattern',`${top[0]} skipped ${top[1]}× this week. Worth a sub you'll actually do?`]);
-  else if(totSk>=3)out.push(['Pattern',`${totSk} exercises skipped this week.`]);
-  if(hasData&&sched>=3&&missed===0)out.push(['Win','Every planned workout done this past week. That\'s how the 1% compounds.']);
-  RT=out.slice(0,2);
-  $('rtCard').innerHTML=rtHtml(RT);
-}
 
 /* ---------- cardio ---------- */
 {
