@@ -870,6 +870,13 @@ body.tpon{overflow:hidden}
 .tpbtns button.p{background:#111317;border-color:#111317;color:#fff}
 .tpbtns button:disabled{opacity:.4}
 
+/* active recovery on rest days */
+.rtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.rtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:8px 6px;border-radius:14px;border:1px solid var(--line,#2a2d34);background:rgba(255,255,255,.03);color:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:center}
+.rtile span{font-size:22px}.rtile small{font-size:11px;font-weight:500;color:var(--acc)}
+.rtile[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.rdet{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)}
+
 </style>
 </head>
 <body>
@@ -891,11 +898,11 @@ body.tpon{overflow:hidden}
   <div id="wkStartW"></div>
   <div id="rtCard"></div>
   <div id="doneBar"></div>
+  <div id="restCard"></div>
   <div id="pinW"></div>
   <div id="exList"></div>
   <button class="addEx" id="addEx">+ Add exercise</button>
   <div class="pbar" id="pbarW"><i id="pbar"></i></div>
-    <div id="restCard"></div>
   <div id="cToggleW"></div>
   <div id="hToggleW"></div>
   <div id="feelW"></div>
@@ -1771,6 +1778,9 @@ function session(){
 }
 /* fingerprint of a plan day: same id but different exercises (e.g. the starter program shown before your data loads) still counts as changed */
 const planSig=p=>p?p.id+'|'+p.name+'|'+p.ex.map(e=>[e.n,e.s,e.r,e.l,e.t].join(':')).join(','):'';
+/* rest-day active recovery: [key, label, icon, body areas] */
+const REC=[['st','Stretching','🧘',['Hamstrings','Hips','Lower back','Shoulders','Full body']],['mo','Mobility / foam roll','🌀',['Hips','Back','Legs','Shoulders','Full body']],['light','Light lifting','🏋️']];
+const recActive=s=>!!(s&&((s.rec&&Object.keys(s.rec).length)||(s.light&&s.ex.some(e=>e.st==='dn'))||(s.extras&&s.extras.length)||(s.cardio&&s.cardio.ents&&s.cardio.ents.length)));
 function mk(p){return{id:'s-'+T,k:'s',d:T,sig:planSig(p),dayId:p?p.id:'',name:p?p.name:'Rest day',rest:!p,ex:p?clone(p.ex).map(e=>({...e,st:null})):[],extras:[],done:false}}
 /* cardio scroll wheels; picks survive re-renders until you log */
 let cWv={};
@@ -1851,7 +1861,7 @@ function renderToday(){
       <button class="pri" type="submit" style="flex:1 1 100%;background:#3fc1d9;color:#062028">Log ${sel==='Other'?'cardio':sel.toLowerCase()} · ${esc(cWv[sel+'cMin']??(cd.lastMin||20))} min</button></form>`:'<p class="small mute" style="margin:8px 0 0">Pick what you did.</p>'}
     ${ents.map((e,i)=>`<div class="clog"><span><b>${esc(e.t)}</b> · ${esc(e.min)} min${e.a?' · '+(e.t==='Bike'||e.t==='StairMaster'?'level '+esc(e.a):e.t==='Running'?esc(e.a)+' mi':esc(e.a)+' mph'):''}${e.b?' · '+esc(e.b)+'% incline':''} · <span class="mute">${esc(e.eff)}</span></span><button class="ghost" data-crm="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>`;
    }
-   if(s.rest){$('cToggleW').innerHTML=''}else $('cToggleW').innerHTML=`<button class="htog ctog${ents.length?' clogged':''}" id="cToggle" aria-pressed="${on}" aria-expanded="${on}"><span class="l"><span class="bolt">❤</span>${ents.length?'CARDIO · '+tot+' MIN LOGGED':'Cardio today'}</span>${ents.length?`<span class="cchev${on?' up':''}" aria-hidden="true">⌄</span>`:'<span class="sw" aria-hidden="true"></span>'}</button>`+body;}
+   if(s.noshow){$('cToggleW').innerHTML=''}else $('cToggleW').innerHTML=`<button class="htog ctog${ents.length?' clogged':''}" id="cToggle" aria-pressed="${on}" aria-expanded="${on}"><span class="l"><span class="bolt">❤</span>${ents.length?'CARDIO · '+tot+' MIN LOGGED':'Cardio today'}</span>${ents.length?`<span class="cchev${on?' up':''}" aria-hidden="true">⌄</span>`:'<span class="sw" aria-hidden="true"></span>'}</button>`+body;}
   try{whlInit($('cToggleW'))}catch(e){}
 
   {const F=['Rough','Average','Great'],fv=s.feel==null?null:Math.min(2,s.feel);
@@ -1867,17 +1877,23 @@ function renderToday(){
       <div class="chips" id="nsWhy">${R.map(o=>`<button aria-pressed="${(s.why||[]).includes(o)}" data-nw="${esc(o)}">${esc(o)}</button>`).join('')}</div>
       <button class="pri" id="nsLog" style="width:100%;margin-top:14px;background:#e04848;color:#fff">${s.logged?'Logged ✓':'Log no show'}</button></div>`;return}
     const q=s.life?'Work, errands, or just no time. It happens. This day won\'t count against you, and your streak stays safe.':s.q||(s.q=pick(Q.rest));
-    const opts=['Light jog','Walk','Stretch','Mobility','Walk the dogs'];
+    const opts=['Walk','Walk the dogs','Yoga','Light jog'],act=recActive(s),lbl=s.life?'Life day':act?'Active rest day':'Rest day';
     $('restCard').innerHTML=`<div class="card rest${s.life?' life':''}"><div class="big">${s.life?'Life happened':'Rest day'}</div><p style="margin:6px 0 0">${esc(q)}</p>
-      <div class="small mute" style="margin-top:12px">${s.life?'Squeezed something in anyway? (optional)':'Extra mile? (optional)'}</div>
+      <div class="small mute" style="margin-top:14px">${s.life?'Squeezed something in anyway? (optional)':'Active recovery (optional)'}</div>
+      <div class="rtiles">${REC.map(([k,n,ic])=>{const on=k==='light'?!!s.light:!!(s.rec&&s.rec[k]);return`<button class="rtile" data-rk="${k}" aria-pressed="${on}"><span aria-hidden="true">${ic}</span>${n}${k!=='light'&&on&&s.rec[k].m?`<small>${s.rec[k].m} min</small>`:''}</button>`}).join('')}</div>
+      ${REC.filter(([k])=>k!=='light'&&s.rec&&s.rec[k]).map(([k,n,,areas])=>`<div class="rdet"><div class="small mute">${n} · minutes</div><div class="chips">${[5,10,15,20,30,45].map(m=>`<button data-rm="${k}:${m}" aria-pressed="${s.rec[k].m===m}">${m}</button>`).join('')}</div>
+        <div class="small mute" style="margin-top:8px">Where? (optional)</div><div class="chips">${areas.map(a=>`<button data-ra="${k}:${esc(a)}" aria-pressed="${(s.rec[k].a||[]).includes(a)}">${esc(a)}</button>`).join('')}</div></div>`).join('')}
+      ${s.light?'<p class="small mute" style="margin:10px 0 0">Light lifting: add a few exercises below. Weights start at about 60% of your usual.</p>':''}
+      <div class="small mute" style="margin-top:12px">Quick adds</div>
       <div class="chips" id="extras">${opts.map(o=>`<button aria-pressed="${s.extras.includes(o)}" data-x="${esc(o)}">${esc(o)}</button>`).join('')}</div>
-      <button class="pri" id="restLog" style="width:100%;margin-top:14px">${s.done?(s.life?'Life day logged ✓':'Rest day logged ✓'):(s.life?'Log life day':'Log rest day')}</button></div>`;
-    return;
-  }
+      <button class="pri" id="restLog" style="width:100%;margin-top:14px">${s.done?lbl+' logged ✓':'Log '+lbl.toLowerCase()}</button></div>`;
+    if(!s.light)return;
+    $('addEx').hidden=false;
+  }else{
   wkDraw(s);
-  $('restCard').innerHTML='';$('pbarW').hidden=false;$('helpB').hidden=!hints();$('addEx').hidden=simple();$('hint').innerHTML=`<b>How to log</b><span>👉 Swipe right: done</span><span>👈 Swipe left: skipped</span><span>✋ Press and hold: substitute</span>${simple()?'':'<span>👆 Tap: adjust, or say why you skipped</span>'}<span>⚙ Edit today\'s workout</span>`;if(!hints())$('hint').hidden=true;
+  $('restCard').innerHTML='';$('pbarW').hidden=false;$('helpB').hidden=!hints();$('addEx').hidden=simple();$('hint').innerHTML=`<b>How to log</b><span>👉 Swipe right: done</span><span>👈 Swipe left: skipped</span><span>✋ Press and hold: substitute</span>${simple()?'':'<span>👆 Tap: adjust, or say why you skipped</span>'}<span>⚙ Edit today\'s workout</span>`;if(!hints())$('hint').hidden=true;}
   const n=s.ex.filter(e=>e.st).length;$('pbar').style.width=(s.ex.length?n/s.ex.length*100:0)+'%';
-  $('doneBar').innerHTML=s.done?`<div class="donebar">✓ Workout complete · ${s.ex.filter(e=>e.st==='dn').length} of ${s.ex.length} done${s.start&&s.end?` · ${fmtDur(s.end-s.start)} <span style="opacity:.75;font-weight:500">(${fmtClock(s.start)}–${fmtClock(s.end)})</span>`:''}</div>`:'';
+  $('doneBar').innerHTML=s.done&&!s.rest?`<div class="donebar">✓ Workout complete · ${s.ex.filter(e=>e.st==='dn').length} of ${s.ex.length} done${s.start&&s.end?` · ${fmtDur(s.end-s.start)} <span style="opacity:.75;font-weight:500">(${fmtClock(s.start)}–${fmtClock(s.end)})</span>`:''}</div>`:'';
   $('exList').innerHTML=s.ex.map((e,i)=>{
     const str=xt(e)==='str',prior=str?best(e.n,s.id):0,isPR=str&&e.st==='dn'&&e.l>0&&e.l>prior&&prior>0;
     return `<div class="ex ${e.st||''}" data-i="${i}">
@@ -1909,7 +1925,10 @@ $('daySel').addEventListener('change',e=>{
 });
 $('restCard').addEventListener('click',e=>{
   const s=session();
-  const x=e.target.closest('[data-x]');if(x){const v=x.dataset.x;s.extras=s.extras.includes(v)?s.extras.filter(y=>y!==v):[...s.extras,v];if(s.done)put(s);else{draft=s;render()}return}
+  const rk=e.target.closest('[data-rk]');if(rk){const k=rk.dataset.rk;if(k==='light')s.light=!s.light;else{s.rec={...(s.rec||{})};if(s.rec[k])delete s.rec[k];else s.rec[k]={m:k==='st'?10:10,a:[]}}put(s);return}
+  const rm=e.target.closest('[data-rm]');if(rm){const[k,m]=rm.dataset.rm.split(':');s.rec[k].m=+m;put(s);return}
+  const ra=e.target.closest('[data-ra]');if(ra){const[k,a]=ra.dataset.ra.split(':');const L=s.rec[k].a||[];s.rec[k].a=L.includes(a)?L.filter(y=>y!==a):[...L,a];put(s);return}
+  const x=e.target.closest('[data-x]');if(x){const v=x.dataset.x;s.extras=s.extras.includes(v)?s.extras.filter(y=>y!==v):[...s.extras,v];put(s);return}
   if(e.target.id==='restLog'&&!s.done){s.done=true;put(s);celebrate(s)}
   const nw=e.target.closest('[data-nw]');if(nw){const v=nw.dataset.nw,a=s.why||[];s.why=a.includes(v)?a.filter(x=>x!==v):[...a,v];if(s.logged)put(s);else{draft=s;render()}return}
   if(e.target.id==='nsLog'&&!s.logged){s.logged=true;put(s);toast('Logged honestly. Tomorrow\'s a new link.')}
@@ -2033,7 +2052,7 @@ $('addEx').addEventListener('click',()=>{
    <datalist id="allEx3">${allNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`);
   const axRead=xtMount('ax','str',{},$('axN'));
   $('axF').addEventListener('submit',ev=>{ev.preventDefault();const n=$('axN').value.trim();if(!n)return;const s=clone(session());const v=axRead();
-    if(v.t==='str'&&!v.l)v.l=lastLb(n)||0;
+    if(v.t==='str'&&!v.l){const lb=lastLb(n)||0;v.l=s.rest&&lb?Math.max(5,Math.round(lb*.6/5)*5):lb}
     s.ex.push({n,...v,st:null,added:true});
     $('sheet').classList.remove('op');$('dim').classList.remove('op');openI=-1;commit(s);toast('Added '+n)});
   $('shX').addEventListener('click',closeSheet);
@@ -2087,7 +2106,7 @@ function wPct(s){const ex=s.ex||[],cx=(s.cardio&&s.cardio.ents&&s.cardio.ents.le
 function celebrate(s){
   $('cel').classList.remove('mind');
   const st=streak(),sk=s.ex.filter(e=>e.st==='sk').length;
-  $('celT').textContent=s.life?'Life day logged':s.rest?'Rest day logged':'Day complete';
+  $('celT').textContent=s.life?'Life day logged':s.rest?(recActive(s)?'Active rest logged':'Rest day logged'):'Day complete';
   const dur=!s.rest&&s.start&&s.end;$('celD').hidden=!dur;if(dur)$('celD').textContent=fmtDur(s.end-s.start)+' workout · '+fmtClock(s.start)+' – '+fmtClock(s.end);
   $('celS').textContent=st+' day streak · '+Math.round((Math.pow(1.01,st)-1)*100)+'% better';
   $('celQ').textContent=s.life?'Not every day goes to plan. Back at it tomorrow.':isTurn(T)?'Rough day. You showed up anyway. That\'s a strong link.':s.rest?pick(Q.restDone):msgPick('w',wPct(s));
