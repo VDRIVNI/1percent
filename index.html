@@ -823,8 +823,8 @@ nav.tabs .lb>span.tx{line-height:1.35;padding:2px 0 3px}
 /* Clear today + Demo mode */
 #settings .clrq{margin-left:auto;min-height:40px;padding:0 14px;border-radius:12px;background:none;border:1.5px solid color-mix(in srgb,var(--red) 55%,transparent);color:var(--red);font-weight:700;font-size:14px}
 .democ{margin:16px 0 24px}.democ small{display:block;font-size:12px;color:var(--mute);margin-top:4px;line-height:1.4;font-weight:400}
-.demobar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 6px);z-index:60;min-height:34px;padding:0 14px;border-radius:17px;background:#ffc24d;color:#111317;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap}
-body.demo>.wrap,body.demo #settings{padding-top:34px}
+.demobar{display:flex;align-items:center;gap:6px;margin:10px auto 0;width:max-content;max-width:100%;min-height:32px;padding:0 14px;border-radius:999px;background:rgba(255,194,77,.14);border:1px solid rgba(255,194,77,.45);color:#ffd27a;font-size:13px;font-weight:600}
+.demobar[hidden]{display:none}.demobar b{color:#ffe3a3}
 
 /* exercise autocomplete */
 #acP{position:fixed;z-index:70;background:color-mix(in srgb,var(--card) 92%,#fff 8%);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:4px;box-shadow:0 12px 30px rgba(0,0,0,.55);max-width:calc(100vw - 24px)}
@@ -870,12 +870,18 @@ body.tpon{overflow:hidden}
 .tpbtns button.p{background:#111317;border-color:#111317;color:#fff}
 .tpbtns button:disabled{opacity:.4}
 
-/* active recovery on rest days */
-.rtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.rtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:8px 6px;border-radius:14px;border:1px solid var(--line,#2a2d34);background:rgba(255,255,255,.03);color:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:center}
-.rtile span{font-size:22px}.rtile small{font-size:11px;font-weight:500;color:var(--acc)}
-.rtile[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
-.rdet{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)}
+/* active recovery on rest days: color tiles */
+.card.rest .rq{margin:0;font-size:17px;line-height:1.45}
+.rlab{margin-top:16px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.rtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.rtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:112px;padding:12px 6px;border-radius:18px;border:1.5px solid transparent;background:color-mix(in srgb,var(--rc) 12%,transparent);color:inherit;text-align:center}
+.rtile .ric{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.25);display:grid;place-items:center;color:var(--rc);margin-bottom:5px}
+.rtile .ric svg{width:24px;height:24px}
+.rtile b{font-size:14px;font-weight:600}.rtile small{font-size:12px;color:var(--rc)}
+.rtile[aria-pressed="true"]{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 18%,transparent)}
+.rdet{margin-top:12px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--rc) 8%,transparent);color:color-mix(in srgb,var(--rc) 60%,#fff)}
+.rdet .chips button{border-color:color-mix(in srgb,var(--rc) 40%,transparent)}
+.rdet .chips button[aria-pressed="true"]{background:var(--rc);border-color:var(--rc);color:#111317;font-weight:700}
 /* Dusk banner header: theme-tinted, glow from the bottom-left, 1% watermark, soft glass week tiles */
 .hcard.bnr{position:relative;overflow:hidden;border:1px solid rgba(255,214,165,.08);padding:16px 18px 14px;
  background:radial-gradient(90% 120% at 0% 100%,color-mix(in srgb,var(--acc) 85%,transparent) 0%,transparent 60%),linear-gradient(160deg,color-mix(in srgb,var(--acc) 32%,#120808) 0%,color-mix(in srgb,var(--acc) 14%,#0e0909) 60%,color-mix(in srgb,var(--acc) 7%,#0b0b0b) 100%)}
@@ -898,6 +904,18 @@ body.tpon{overflow:hidden}
 .bnr .wk i.fu{opacity:.45}
 .bnr .wk i.td{background:#fff;color:color-mix(in srgb,var(--acc) 80%,#000);opacity:1;box-shadow:none}
 
+/* start row: Start workout + cog share one line; the day name now lives in the banner */
+.strow{display:flex;align-items:stretch;gap:8px;margin-top:12px}
+.strow #wkStartW{flex:1;min-width:0}.strow #wkStartW:empty{display:none}
+.strow .wkgo{margin-top:0;height:100%}
+.strow .dayhead{display:flex;margin:0;gap:8px;flex:none}
+.strow #wkStartW:empty+.dayhead{margin-left:auto}
+.strow .dayhead .dhs{display:none}
+.strow .dayhead .dht{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.strow .dayhead .dhb{display:flex;gap:8px}
+.strow .dayhead button{min-width:56px;min-height:58px;border-radius:16px}
+.bnr .bnl b{color:#fff;font-weight:800;letter-spacing:.02em}
+
 </style>
 </head>
 <body>
@@ -909,15 +927,14 @@ body.tpon{overflow:hidden}
   <div class="bnl" id="bnLine"></div>
   <div class="wk" id="wkStrip" role="img"></div>
   <span id="sync" hidden>Loading…</span>
-</div></div></header>
+</div><button id="demoBar" class="demobar" hidden>🧪 Demo mode · made-up data · <b>Exit</b></button></div></header>
 
 <main>
 <section class="wrap" id="today">
-  <div class="dayhead"><span class="dhs" aria-hidden="true"></span><div class="dht"><div class="mute small" id="tDate"></div><h1 id="tName">Today</h1></div><div class="dhb"><button aria-label="How to log" id="helpB" aria-expanded="false">?</button><button aria-label="Edit today's workout" id="cog" style="font-size:22px;padding:0 12px">⚙</button></div></div>
   <div class="hint hpop" id="hint" hidden></div>
   <div id="sampleNote" class="small mute" style="text-align:center" hidden>Sample program. Put in your own under Settings.</div>
   <div id="limChip"></div>
-  <div id="wkStartW"></div>
+  <div class="strow"><div id="wkStartW"></div><div class="dayhead"><span class="dhs" aria-hidden="true"></span><div class="dht"><div class="mute small" id="tDate"></div><h1 id="tName">Today</h1></div><div class="dhb"><button aria-label="How to log" id="helpB" aria-expanded="false">?</button><button aria-label="Edit today's workout" id="cog" style="font-size:22px;padding:0 12px">⚙</button></div></div></div>
   <div id="rtCard"></div>
   <div id="doneBar"></div>
   <div id="restCard"></div>
@@ -1120,7 +1137,6 @@ body.tpon{overflow:hidden}
   <div class="tctl"><button class="go" id="bGo">Start</button></div>
   <p class="small" id="bDesc"></p>
 </div>
-<button id="demoBar" class="demobar" hidden>🧪 Demo mode · made-up data · <b>Tap to exit</b></button>
 <div class="rsg" id="rsg" aria-live="assertive"><b id="rsgT"></b></div>
 <div class="flash" id="flash" aria-hidden="true">GO</div>
 <button class="hfab" id="hFab" aria-label="HIIT timer" hidden><span>⚡</span>HIIT</button>
@@ -1801,7 +1817,8 @@ function session(){
 /* fingerprint of a plan day: same id but different exercises (e.g. the starter program shown before your data loads) still counts as changed */
 const planSig=p=>p?p.id+'|'+p.name+'|'+p.ex.map(e=>[e.n,e.s,e.r,e.l,e.t].join(':')).join(','):'';
 /* rest-day active recovery: [key, label, icon, body areas] */
-const REC=[['st','Stretching','🧘',['Hamstrings','Hips','Lower back','Shoulders','Full body']],['mo','Mobility / foam roll','🌀',['Hips','Back','Legs','Shoulders','Full body']],['light','Light lifting','🏋️']];
+const RIC={st:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6M12 13l-4 6M12 13l4 6M5 9.5l7-1 7 1"/>',mo:'<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M7 8v8M11 8v8M15 8v8M4 20h16"/>',light:'<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>'};
+const REC=[['st','Stretching','#6fd3c1',['Hamstrings','Hips','Lower back','Shoulders','Full body']],['mo','Mobility','#b79cff',['Hips','Back','Legs','Shoulders','Full body']],['light','Light lift','#ffb86b']];
 const recActive=s=>!!(s&&((s.rec&&Object.keys(s.rec).length)||(s.light&&s.ex.some(e=>e.st==='dn'))||(s.extras&&s.extras.length)||(s.cardio&&s.cardio.ents&&s.cardio.ents.length)));
 function mk(p){return{id:'s-'+T,k:'s',d:T,sig:planSig(p),dayId:p?p.id:'',name:p?p.name:'Rest day',rest:!p,ex:p?clone(p.ex).map(e=>({...e,st:null})):[],extras:[],done:false}}
 /* cardio scroll wheels; picks survive re-renders until you log */
@@ -1900,11 +1917,11 @@ function renderToday(){
       <button class="pri" id="nsLog" style="width:100%;margin-top:14px;background:#e04848;color:#fff">${s.logged?'Logged ✓':'Log no show'}</button></div>`;return}
     const q=s.life?'Work, errands, or just no time. It happens. This day won\'t count against you, and your streak stays safe.':s.q||(s.q=pick(Q.rest));
     const opts=['Walk','Walk the dogs','Yoga','Light jog'],act=recActive(s),lbl=s.life?'Life day':act?'Active rest day':'Rest day';
-    $('restCard').innerHTML=`<div class="card rest${s.life?' life':''}"><div class="big">${s.life?'Life happened':'Rest day'}</div><p style="margin:6px 0 0">${esc(q)}</p>
-      <div class="small mute" style="margin-top:14px">${s.life?'Squeezed something in anyway? (optional)':'Active recovery (optional)'}</div>
-      <div class="rtiles">${REC.map(([k,n,ic])=>{const on=k==='light'?!!s.light:!!(s.rec&&s.rec[k]);return`<button class="rtile" data-rk="${k}" aria-pressed="${on}"><span aria-hidden="true">${ic}</span>${n}${k!=='light'&&on&&s.rec[k].m?`<small>${s.rec[k].m} min</small>`:''}</button>`}).join('')}</div>
-      ${REC.filter(([k])=>k!=='light'&&s.rec&&s.rec[k]).map(([k,n,,areas])=>`<div class="rdet"><div class="small mute">${n} · minutes</div><div class="chips">${[5,10,15,20,30,45].map(m=>`<button data-rm="${k}:${m}" aria-pressed="${s.rec[k].m===m}">${m}</button>`).join('')}</div>
-        <div class="small mute" style="margin-top:8px">Where? (optional)</div><div class="chips">${areas.map(a=>`<button data-ra="${k}:${esc(a)}" aria-pressed="${(s.rec[k].a||[]).includes(a)}">${esc(a)}</button>`).join('')}</div></div>`).join('')}
+    $('restCard').innerHTML=`<div class="card rest${s.life?' life':''}">${s.life?'<div class="big">Life happened</div>':''}<p class="rq">${esc(q)}</p>
+      <div class="rlab">${s.life?'Squeezed something in anyway? (optional)':'Active recovery · optional'}</div>
+      <div class="rtiles">${REC.map(([k,n,c])=>{const on=k==='light'?!!s.light:!!(s.rec&&s.rec[k]);return`<button class="rtile" data-rk="${k}" aria-pressed="${on}" style="--rc:${c}"><span class="ric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${RIC[k]}</svg></span><b>${n}</b><small>${on?(k==='light'?'On':s.rec[k].m+' min'):'Tap to add'}</small></button>`}).join('')}</div>
+      ${REC.filter(([k])=>k!=='light'&&s.rec&&s.rec[k]).map(([k,n,c,areas])=>`<div class="rdet" style="--rc:${c}"><div class="small">${n} · minutes</div><div class="chips">${[5,10,15,20,30,45].map(m=>`<button data-rm="${k}:${m}" aria-pressed="${s.rec[k].m===m}">${m}</button>`).join('')}</div>
+        <div class="small" style="margin-top:8px">Where? (optional)</div><div class="chips">${areas.map(a=>`<button data-ra="${k}:${esc(a)}" aria-pressed="${(s.rec[k].a||[]).includes(a)}">${esc(a)}</button>`).join('')}</div></div>`).join('')}
       ${s.light?'<p class="small mute" style="margin:10px 0 0">Light lifting: add a few exercises below. Weights start at about 60% of your usual.</p>':''}
       <div class="small mute" style="margin-top:12px">Quick adds</div>
       <div class="chips" id="extras">${opts.map(o=>`<button aria-pressed="${s.extras.includes(o)}" data-x="${esc(o)}">${esc(o)}</button>`).join('')}</div>
@@ -3531,7 +3548,8 @@ function renderWeek(){
     L.push(DAYS[parse(d).getDay()]+': '+l);h+=`<i class="${c}"><small>${DAYS[parse(d).getDay()].slice(0,3).toUpperCase()}</small><b>${mk}</b></i>`}
   if($('wkStrip').innerHTML!==h)$('wkStrip').innerHTML=h;
   const td=items['s-'+T],n=streak(),rest=td?td.rest:!planDay(T);
-  $('bnLine').textContent=td&&td.done&&!td.rest?`Day ${n} locked in. Nice work.`:rest?(n?`Day ${n} of your chain. Rest day: recharge.`:'Rest day. Recharge.'):n?`Day ${n} of your chain. Keep it going.`:'Day 1 starts today.';$('wkStrip').setAttribute('aria-label','This week. '+L.join('. '));
+  const ses=td||session(),nm=esc(stripDayN(ses.name||'')||'Workout').toUpperCase(),ne=(ses.ex||[]).length,ch=n?` · Day ${n}`:'';
+  $('bnLine').innerHTML=ses.life?`Today: <b>LIFE DAY</b>${ch}`:ses.noshow?`Today: <b>NO SHOW</b>`:rest?`Today: <b>REST DAY</b>${ch}`:td&&td.done?`<b>${nm}</b> locked in${ch}. Nice work.`:`Today: <b>${nm}</b> · ${ne} exercise${ne===1?'':'s'}${ch}`;$('wkStrip').setAttribute('aria-label','This week. '+L.join('. '));
 }
 
 </script>
