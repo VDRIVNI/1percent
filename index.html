@@ -3164,12 +3164,11 @@ function renderSettings(focus){
     <label for="sGoalD" style="margin-top:12px">Goal date</label><input id="sGoalD" type="date" value="${esc(c.goalDate||'')}">
     <label for="sCity" style="margin-top:12px">City (for weather)</label><input id="sCity" value="${esc(c.city||'')}" placeholder="City, state (for example, Fort Worth, TX)" autocomplete="address-level2">
     <p class="small mute" style="margin:8px 0 0">Height is used for BMI. Goal weight and date drive your Body projection. Weather updates about every 30 minutes while 1% is open.</p>
-   </div>`);
+   </div>`)+sg('colors','🌈','Colors',esc(c.palette||PALS[0][0]),`<div class="pd"><p class="small mute" style="margin:0 0 8px">Scroll to try a theme. The app changes as you go.</p><div class="palw" id="palW">${whl('palSel',PALS.map(p=>p[0]),c.palette||PALS[0][0],null,null,'palwh')}</div><div class="palsw" id="palSw" aria-hidden="true"></div></div>`);
   $('setBody').innerHTML=
-  sg('app','🎨','App settings','Reps style, colors, button side, hints',`
+  sg('app','⚙️','App settings','Reps style, button side, hints',`
    ${pdH('Reps style',`<div class="seg" style="margin-top:10px"><button data-set="simple" data-v="1" aria-pressed="${c.simple===true}">Simple</button><button data-set="simple" data-v="0" aria-pressed="${c.simple!==true}">Detailed</button></div>
     <p class="small mute" style="margin:6px 0 0">${c.simple===true?'Swipe to mark done or skipped and hold to substitute. No reasons, no adjusting, no extra questions.':'Tap to adjust sets, reps and lb, say why you skipped or switched days, add exercises and rate your workout.'}</p>`)}
-   ${pdH('Colors',`<p class="small mute" style="margin:4px 0 8px">Scroll to try a theme. The app changes as you go.</p><div class="palw" id="palW">${whl('palSel',PALS.map(p=>p[0]),c.palette||PALS[0][0],null,null,'palwh')}</div><div class="palsw" id="palSw" aria-hidden="true"></div>`)}
    ${pdH('Buttons on which side?',`<div class="seg" style="margin-top:10px"><button data-hand="left" aria-pressed="${c.hand==='left'}">Left hand</button><button data-hand="right" aria-pressed="${c.hand!=='left'}">Right hand</button></div>
     <p class="small mute" style="margin:6px 0 0">Moves the floating buttons, the workout ⚙ and ?, the timer controls and the top buttons to the side your thumb reaches.</p>`)}
    ${pdH('Show on screen',`
@@ -3297,7 +3296,7 @@ function palVars(cols){
 }
 /* Colors wheel: recolor the app the moment it lands on a theme; save once you stop scrolling */
 let palT=null,palLive=null;
-document.addEventListener('whl',e=>{const i=e.target.querySelector('input');if(!i||i.id!=='palSel')return;palLive=i.value;applyPal();clearTimeout(palT);palT=setTimeout(()=>{put({...cfg(),palette:palLive},true);palLive=null},700)});
+document.addEventListener('whl',e=>{const i=e.target.querySelector('input');if(!i||i.id!=='palSel')return;palLive=i.value;applyPal();{const t=document.querySelector('details.sg[data-k=colors] .sgt span');if(t)t.textContent=palLive}clearTimeout(palT);palT=setTimeout(()=>{put({...cfg(),palette:palLive},true);palLive=null},700)});
 function applyPal(){
   let pc=null;try{pc=JSON.parse(localStorage.getItem('1pct-pal')||'null')}catch(e){}
   const name=palLive||cfg().palette||(pc&&pc.name)||PALS[0][0],p=PALS.find(x=>x[0]===name)||PALS[0];
