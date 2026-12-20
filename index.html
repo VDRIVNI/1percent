@@ -1888,11 +1888,14 @@ function guessT(n){n=String(n||'').toLowerCase();
   if(/plank|\bhold\b|dead hang|wall sit|l-sit/.test(n))return'hold';return'str'}
 const xt=e=>e&&e.t&&XT[e.t]?e.t:guessT(e&&e.n);
 const n1=v=>Math.round((+v||0)*10)/10;
+/* bodyweight moves: 0 lb means bodyweight, more means weight added on top (BW+10) */
+const isBW=n=>{n=String(n||'').toLowerCase();return !/assist|machine|cable|band|lat pulldown/.test(n)&&/pull-?ups?\b|chin-?ups?|\bdips?\b|push-?ups?|leg raise|knee raise|dead bug|plank|dead hang|\bhang\b|burpee|lunges?\b|step-?ups?|split squats?|sit-?ups?|mountain climber|bird dog|glute bridge|hyperextension|back extension|air squat|bodyweight|\bbw\b/.test(n)};
+const lbTxt=e=>isBW(e.n)?(e.l?'BW+'+n1(e.l):'BW'):n1(e.l)+' lb';
 function exLine(e){const t=xt(e);
-  if(t==='hold')return `${n1(e.s)} × ${n1(e.r)} s${e.l?' @ '+n1(e.l)+' lb':''}`;
+  if(t==='hold')return `${n1(e.s)} × ${n1(e.r)} s${e.l||isBW(e.n)?' @ '+lbTxt(e):''}`;
   if(t==='cardio')return `${n1(e.r)} min${e.l?' · level '+n1(e.l):''}${e.d?' · '+n1(e.d)+' mi':''}`;
   if(t==='int')return `${n1(e.s)} × ${n1(e.r)} s on / ${n1(e.w)} s off`;
-  return `${n1(e.s)} × ${n1(e.r)}${e.l?' @ '+n1(e.l)+' lb':''}`}
+  return `${n1(e.s)} × ${n1(e.r)}${e.l||isBW(e.n)?' @ '+lbTxt(e):''}`}
 /* type chips + boxes inside a form; returns a reader for {t, fields} */
 function xtHtml(id,t,v){return `<div class="seg xtseg">${Object.entries(XT).map(([k,x])=>`<button type="button" data-xt="${k}" aria-pressed="${k===t}">${x.n}</button>`).join('')}</div>
   <div class="row" style="margin-top:10px">${XT[t].f.map(([k,l,,d])=>`<div><label for="${id}_${k}">${l}</label><input id="${id}_${k}" data-k="${k}" type="number" inputmode="decimal" step="any" min="0" value="${esc(v[k]??d)}" placeholder="0"></div>`).join('')}</div>`}
@@ -1984,7 +1987,7 @@ function renderToday(){
     </div>
     ${openI===i&&simple()?`<div class="ed">${e.st?`<div class="undo" style="margin-top:0"><button class="ghost" data-act="reset">↺ Undo ${e.st==='sk'?'skip':'done'}</button></div>`:''}${e.added?`<div class="undo"><button class="ghost" data-act="rm" style="color:var(--red)">Remove from today</button></div>`:''}</div>`:openI===i?`<div class="ed">
       ${e.st==='sk'?`<div class="why"><div class="small mute">Why did you skip it? (optional)</div><div class="chips">${['Back','No time','Equipment','Felt off'].map(w=>`<button data-why="${w}" aria-pressed="${e.why===w}">${w}</button>`).join('')}</div></div>`
-      :`<div class="steps">${XT[xt(e)].f.map(([f,l,v])=>`<div class="stp"><span class="small mute">${l}</span><div><button data-f="${f}" data-v="${-v}" aria-label="Less ${l}">−</button><b>${esc(n1(e[f]))}</b><button data-f="${f}" data-v="${v}" aria-label="More ${l}">+</button></div></div>`).join('')}</div>${tempoOK(e)?`<button class="tmb" data-act="tempo" aria-label="Tempo timer for ${esc(e.n)}"><i class="gi gi-metro" aria-hidden="true"></i>Tempo timer</button>`:''}
+      :`<div class="steps">${XT[xt(e)].f.map(([f,l,v])=>`<div class="stp"><span class="small mute">${l}</span><div><button data-f="${f}" data-v="${-v}" aria-label="Less ${l}">−</button><b>${f==='l'&&isBW(e.n)?(e.l?'+'+n1(e.l):'BW'):esc(n1(e[f]))}</b><button data-f="${f}" data-v="${v}" aria-label="More ${l}">+</button></div></div>`).join('')}</div>${tempoOK(e)?`<button class="tmb" data-act="tempo" aria-label="Tempo timer for ${esc(e.n)}"><i class="gi gi-metro" aria-hidden="true"></i>Tempo timer</button>`:''}
       ${e.l&&prior&&e.l>prior?`<div class="small" style="color:var(--gold);margin-top:6px">↑ Above your best of ${prior} lb. PR if completed.</div>`:''}`}
       ${e.st?`<div class="undo"><button class="ghost" data-act="reset">↺ Undo ${e.st==='sk'?'skip':'done'}</button></div>`:''}
       ${e.added?`<div class="undo"><button class="ghost" data-act="rm" style="color:var(--red)">Remove from today</button></div>`:''}
