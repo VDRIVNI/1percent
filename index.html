@@ -938,6 +938,23 @@ button[data-cog]{background:none!important;border:0!important;box-shadow:none!im
 button[data-cog] .gi-cog{width:40px;height:40px}
 button[data-cog]:active .gi-cog{transform:scale(.92)}
 
+/* rest day: "Do a workout instead" + picker + custom workout builder */
+.cwgo{width:100%;margin-top:10px;min-height:50px;border-radius:14px;background:transparent;border:1.5px solid color-mix(in srgb,var(--acc) 60%,transparent);color:var(--ink);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.cwgo .gi{width:20px;height:20px;color:var(--acc)}
+#cwPn{top:auto;bottom:calc(max(14px,calc(env(safe-area-inset-bottom) - 6px)) + 82px);transform-origin:50% 100%}
+.cwps{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.cwd{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:0;margin-bottom:8px;color:var(--ink)}
+.cwd b{display:block;font-size:16px}.cwd small{display:block;font-size:13px;color:var(--mute);margin-top:2px}.cwd i{font-style:normal;color:var(--mute);font-size:20px}
+.cwd.cwc{justify-content:center;background:transparent;border:1.5px dashed color-mix(in srgb,var(--acc) 70%,transparent);color:var(--acc);font-weight:700;font-size:16px;margin:4px 0 0}
+.cwe{text-align:center;padding:24px 18px 16px}
+.cwi{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-size:30px;font-weight:300}
+.cwh{font-size:19px;font-weight:700}.cwn{font-size:14px;color:var(--mute);margin-top:4px}
+.cwk{font-size:11px;letter-spacing:.16em;font-weight:700;text-transform:uppercase;color:var(--mute);margin:18px 0 8px;text-align:left}
+.cwu{display:flex;flex-wrap:wrap;gap:8px}
+.cwu button{min-height:40px;padding:0 13px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink)}
+.cwt{margin-top:14px;width:100%;min-height:48px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--acc) 70%,transparent);background:transparent;color:var(--acc);font-weight:700;font-size:16px}
+.cwb{margin-top:8px;background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;min-height:40px}
+
 </style>
 </head>
 <body>
@@ -1948,12 +1965,12 @@ function renderToday(){
       ${s.light?'<p class="small mute" style="margin:10px 0 0">Light lifting: add a few exercises below. Weights start at about 60% of your usual.</p>':''}
       <div class="small mute" style="margin-top:12px">Quick adds</div>
       <div class="chips" id="extras">${opts.map(o=>`<button aria-pressed="${s.extras.includes(o)}" data-x="${esc(o)}">${esc(o)}</button>`).join('')}</div>
-      <button class="pri" id="restLog" style="width:100%;margin-top:14px">${s.done?lbl+' logged ✓':'Log '+lbl.toLowerCase()}</button></div>`;
+      <button class="pri" id="restLog" style="width:100%;margin-top:14px">${s.done?lbl+' logged ✓':'Log '+lbl.toLowerCase()}</button>${s.life?'':'<button class="cwgo" id="cwGo"><span class="gi gi-kb" aria-hidden="true"></span>Do a workout instead</button>'}</div>`;
     if(!s.light)return;
     $('addEx').hidden=false;
   }else{
   wkDraw(s);
-  $('restCard').innerHTML='';$('pbarW').hidden=false;$('helpB').hidden=!hints();$('addEx').hidden=simple();$('hint').innerHTML=`<b>How to log</b><span>👉 Swipe right: done</span><span>👈 Swipe left: skipped</span><span>✋ Press and hold: substitute</span>${simple()?'':'<span>👆 Tap: adjust, or say why you skipped</span>'}<span>⚙ Edit today\'s workout</span>`;if(!hints())$('hint').hidden=true;}
+  $('restCard').innerHTML=s.custom&&!s.ex.length?cwEmptyHtml():'';$('pbarW').hidden=false;$('helpB').hidden=!hints();$('addEx').hidden=simple()||(s.custom&&!s.ex.length);$('hint').innerHTML=`<b>How to log</b><span>👉 Swipe right: done</span><span>👈 Swipe left: skipped</span><span>✋ Press and hold: substitute</span>${simple()?'':'<span>👆 Tap: adjust, or say why you skipped</span>'}<span>⚙ Edit today\'s workout</span>`;if(!hints())$('hint').hidden=true;}
   const n=s.ex.filter(e=>e.st).length;$('pbar').style.width=(s.ex.length?n/s.ex.length*100:0)+'%';
   $('doneBar').innerHTML=s.done&&!s.rest?`<div class="donebar">✓ Workout complete · ${s.ex.filter(e=>e.st==='dn').length} of ${s.ex.length} done${s.start&&s.end?` · ${fmtDur(s.end-s.start)} <span style="opacity:.75;font-weight:500">(${fmtClock(s.start)}–${fmtClock(s.end)})</span>`:''}</div>`:'';
   $('exList').innerHTML=s.ex.map((e,i)=>{
@@ -1961,7 +1978,7 @@ function renderToday(){
     return `<div class="ex ${e.st||''}" data-i="${i}">
     <div class="exbg"><span>✕ Skipped</span><span>Done ✓</span></div>
     <div class="exfr" tabindex="0" aria-label="${esc(e.n)}. Swipe or arrow keys right for done, left for skipped. Enter to adjust.">
-      <div class="exn"><b>${esc(e.n)}${e.sub?'<span class="tag">Subbed</span>':''}${e.added?'<span class="tag">Added</span>':''}${isPR?'<span class="tag" style="background:#4a3a10;color:var(--gold)">PR</span>':''}</b>
+      <div class="exn"><b>${esc(e.n)}${e.sub?'<span class="tag">Subbed</span>':''}${e.added&&!s.custom?'<span class="tag">Added</span>':''}${isPR?'<span class="tag" style="background:#4a3a10;color:var(--gold)">PR</span>':''}</b>
       <span>${esc(exLine(e))}${e.sub?' · for '+esc(e.sub):''}${e.why?' · '+esc(e.why):''}</span></div>
       ${e.st?`<span class="stt">${e.st==='dn'?'Done':'Skipped'}</span>`:''}
     </div>
@@ -1988,6 +2005,10 @@ $('daySel').addEventListener('change',e=>{
 $('restCard').addEventListener('click',e=>{
   const s=session();
   if(e.target.closest('#rCog')){$('cog').click();return}
+  if(e.target.closest('#cwGo')){cwOpen();return}
+  {const u=e.target.closest('[data-cwu]');if(u){cwAdd(u.dataset.cwu);return}}
+  if(e.target.closest('#cwType')){$('addEx').click();return}
+  if(e.target.closest('#cwBack')){cwBack();return}
   if(e.target.closest('#cuH')){CU_OPEN=!CU_OPEN;const c=e.target.closest('.cup');c.classList.toggle('open',CU_OPEN);e.target.closest('#cuH').setAttribute('aria-expanded',CU_OPEN);return}
   const cu=e.target.closest('[data-cu]');if(cu){catchUpAdd(cu.dataset.cu);return}
   const rk=e.target.closest('[data-rk]');if(rk){const k=rk.dataset.rk;if(k==='light')s.light=!s.light;else{s.rec={...(s.rec||{})};if(s.rec[k])delete s.rec[k];else s.rec[k]={m:10,a:[]}}put(s);return}
@@ -2194,6 +2215,35 @@ $('celX').addEventListener('click',()=>{$('cel').classList.remove('op','go')});
     const min=+$('cMin').value||0;if(!min)return;const ef=(W.querySelector('[data-ceff][aria-pressed=true]')||{}).dataset;const eff=ef&&ef.ceff||'Moderate';const a=$('cA')?$('cA').value:'',bb=$('cB')?$('cB').value:'';
     const nm=$('cN')?$('cN').value.trim():'';cWv={};upd(c=>{c.ents.push({t:c.sel==='Other'?(nm||'Other'):c.sel,min,a,b:bb,eff,at:Date.now()});c.eff=eff;c.lastMin=min;c.lastA=a;c.lastB=bb;if(nm)c.lastN=nm;c.on=false;c.sel=''});toast('Cardio logged · '+min+' min. Tap Cardio to add more.');});
 }
+
+/* ---------- rest day -> "Do a workout instead": pick a saved day or build a custom workout ---------- */
+const CW_ALWAYS=['Pull-ups','Deadlift'];
+function cwUsuals(){const c={};S().forEach(x=>(x.ex||[]).forEach(e=>{if(e.st==='dn'&&xt(e)!=='cardio')c[e.n]=(c[e.n]||0)+1}));
+  const top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,8);
+  if(top.length<8)prog().days.forEach(d=>d.ex.forEach(e=>{if(top.length<8&&!top.includes(e.n)&&xt(e)!=='cardio')top.push(e.n)}));
+  CW_ALWAYS.forEach(n=>{if(!top.some(t=>t.toLowerCase()===n.toLowerCase()))top.push(n)});return top}
+function cwEmptyHtml(){const have=new Set(session().ex.map(e=>e.n));
+  return`<div class="card cwe"><div class="cwi" aria-hidden="true">+</div><div class="cwh">Build today's workout</div><div class="cwn">Add what you're doing. Weights fill in from your history.</div>
+  <div class="cwk">Your usuals · tap to add</div><div class="cwu">${cwUsuals().filter(n=>!have.has(n)).map(n=>`<button data-cwu="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>
+  <button class="cwt" id="cwType">+ Type an exercise</button><button class="cwb" id="cwBack">Back to rest day</button></div>`}
+function cwTemplate(n){const lo=n.toLowerCase();let e=null;
+  prog().days.forEach(d=>d.ex.forEach(x=>{if(!e&&x.n.toLowerCase()===lo)e=x}));
+  if(!e){const h=S().slice().reverse().find(x=>(x.ex||[]).some(y=>y.n.toLowerCase()===lo));if(h)e=h.ex.find(y=>y.n.toLowerCase()===lo)}
+  const t=e?xt(e):guessT(n),lb=lastLb(n)||(e&&e.l)||0;
+  return t==='hold'?{n,t,s:e?e.s:3,r:e?e.r:30,l:0}:{n,t,s:e?e.s:3,r:e?e.r:10,l:lb}}
+function cwAdd(n){const s=clone(session());s.ex.push({...cwTemplate(n),st:null,added:true});commit(s);try{hapTick()}catch(e){}}
+function cwStart(){const old=items['s-'+T],s=mk(null);Object.assign(s,{rest:false,custom:true,name:'Custom workout',dayId:'custom'});
+  put(s);openI=-1;toast('Custom workout. Add what you\'re doing.')}
+function cwBack(){const s=session();if(items[s.id])drop(s.id);draft=null;render();toast('Back to rest day')}
+function cwPick(id){const sel=$('daySel');sel.value=id;sel.dispatchEvent(new Event('change'))}
+let cwWired=false;
+function cwOpen(){let p=$('cwPop');
+  if(!p){document.body.insertAdjacentHTML('beforeend','<div class="bpo" id="cwPop" hidden><div class="bpdim"></div><div class="bpn" id="cwPn" role="dialog" aria-label="Train today"><div class="bgrab"></div><h2>Train today</h2><div class="cwps">Pick a saved day or build your own.</div><div id="cwList"></div></div></div>');p=$('cwPop')}
+  $('cwList').innerHTML=prog().days.map(d=>`<button class="cwd" data-cwd="${esc(d.id)}"><span><b>${esc(stripDayN(d.name))}</b><small>${d.ex.length} exercise${d.ex.length===1?'':'s'}</small></span><i aria-hidden="true">›</i></button>`).join('')+'<button class="cwd cwc" data-cwd="__custom">+ Custom workout</button>';
+  if(!cwWired){cwWired=true;p.querySelector('.bpdim').addEventListener('click',cwClose);try{swipeClose($('cwPn'),cwClose)}catch(e){}
+    $('cwList').addEventListener('click',e=>{const b=e.target.closest('[data-cwd]');if(!b)return;const id=b.dataset.cwd;cwClose();setTimeout(()=>id==='__custom'?cwStart():cwPick(id),180)})}
+  p.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('on')));try{hapTick()}catch(e){}}
+function cwClose(){const p=$('cwPop');if(!p)return;p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.hidden=true},450)}
 
 </script>
 <script>
