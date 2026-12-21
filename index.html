@@ -1747,6 +1747,9 @@ function whlInit(root){(root||document).querySelectorAll('.whs:not([data-on])').
 
 </script>
 <script>
+/* rest-day extras: Stretching / Mobility minutes, Light lift, and the quick adds */
+const recBits=s=>{const o=[];[['st','Stretching'],['mo','Mobility']].forEach(([k,n])=>{const r=s.rec&&s.rec[k];if(r)o.push(n+' '+r.m+' min'+(r.a&&r.a.length?' ('+r.a.join(', ')+')':''))});if(s.light)o.push('Light lift');return o};
+const hasRestExtra=s=>!!(s&&((s.extras&&s.extras.length)||(s.rec&&Object.keys(s.rec).length)||(s.light&&(s.ex||[]).some(e=>e.st==='dn'))));
 /* 1% · Day rules: what each day counts as (good / neutral / miss), streak, % better compounding, turnarounds, golden days, chain. */
 /* ---------- streak ---------- */
 function streak(){
@@ -1764,7 +1767,7 @@ function dayStatus(d){
   if(DC&&DC.st&&d in DC.st)return DC.st[d];
   const s=items['s-'+d];let r;
   if(s&&s.noshow&&s.logged)r='miss';
-  else if(s&&s.done&&s.life&&!(s.extras&&s.extras.length))r='neutral';
+  else if(s&&s.done&&s.life&&!hasRestExtra(s))r='neutral';
   else if(s&&s.done)r='good';
   else if(activeDay(d))r='good';
   else if(planDay(d)&&d<T)r='miss';
@@ -1801,10 +1804,10 @@ const ro2=new ResizeObserver(()=>{if(!$('progress').hidden)renderBetter()});ro2.
 
 
 /* ---------- turnarounds + chain ---------- */
-function activeDay(d){const s=items['s-'+d];if(!s)return false;if(d===T&&!s.rest&&!s.done)return false; /* today's workout counts once you tap Log workout (or it locks in at midnight) */return (s.done&&!s.rest)||!!(s.cardio&&s.cardio.ents&&s.cardio.ents.length)||!!(s.hiitLog&&s.hiitLog.length)||!!(s.rest&&s.extras&&s.extras.length)}
+function activeDay(d){const s=items['s-'+d];if(!s)return false;if(d===T&&!s.rest&&!s.done)return false; /* today's workout counts once you tap Log workout (or it locks in at midnight) */return (s.done&&!s.rest)||!!(s.cardio&&s.cardio.ents&&s.cardio.ents.length)||!!(s.hiitLog&&s.hiitLog.length)||!!(s.rest&&hasRestExtra(s))}
 function isTurn(d){const c=items['c-'+d];if(!c)return false;const rough=(c.mood&&c.mood<=2)||(c.stress&&c.stress>=4);return rough&&activeDay(d)}
 function dayKind(d){if(d>T)return'f';const s=items['s-'+d],p=planDay(d);
-  if(s&&s.noshow&&s.logged)return'N';if(isTurn(d))return'T';if(s&&s.life&&s.done&&!(s.extras&&s.extras.length))return'L';if(s&&s.done&&s.rest&&s.extras&&s.extras.length)return'R';if(s&&s.done)return'G';if(activeDay(d))return'G';
+  if(s&&s.noshow&&s.logged)return'N';if(isTurn(d))return'T';if(s&&s.life&&s.done&&!hasRestExtra(s))return'L';if(s&&s.done&&s.rest&&hasRestExtra(s))return'R';if(s&&s.done)return'G';if(activeDay(d))return'G';
   if(d===T)return'p';if(p)return'M';return'o'}
 function renderChain(){
   const yr=T.slice(0,4)+'-01-01',f0=firstDay();let n=0,last=null;for(let d=f0<yr?yr:f0;d<=T;d=addD(d,1))if(isTurn(d)){n++;last=d}
@@ -1909,7 +1912,7 @@ const fmtDur=ms=>{const m=Math.max(1,Math.round(ms/60000));return m>=60?Math.flo
 const fmtClock=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 function saveSess(s){draft=null;const was=items[s.id]&&items[s.id].done;
   const act=s.ex.some(e=>e.st)||(s.cardio&&s.cardio.ents&&s.cardio.ents.length)||(s.hiitLog&&s.hiitLog.length);
-  if(act&&!s.start)s.start=Date.now();
+  if(act&&!s.start){s.start=Date.now();if(!s.rest&&!s.fin){s.mStart=true;s.ended=false}}
   const open=s.mStart&&!s.ended;
   if(open&&act)s.end=Date.now(); /* manual start: until End is tapped, end = last thing logged */
   if(!s.rest&&!s.done&&s.ex.length&&s.ex.every(e=>e.st)){if(!s.allSet){s.allSet=true;s.end=Date.now();put(s);toast('All sets done. Add cardio if you want, then tap Log workout.');return}}
@@ -2080,12 +2083,13 @@ function setSt(i,st){
 
 /* manual workout clock: Start at the top, End at the bottom */
 function wkDraw(s){
-  const run=s.mStart&&!s.ended, go=!s.mStart&&!s.start;
+  const run=!!(s.mStart||s.start)&&!s.ended&&!s.fin, go=!s.mStart&&!s.start;
   const note=hints()?`<span class="wknote">${go?'Tap after your warm-up':'Tap when you finish'}</span>`:'';
   $('wkStartW').innerHTML=go?`<button class="wkgo" id="wkGo"><span class="wkl"><span aria-hidden="true">▶</span> Start workout</span>${note}</button>`
-    :run?`<button class="wkgo wkon" id="wkJump"><span class="wkl"><span aria-hidden="true">●</span> Workout in progress</span><span class="wknote">Started ${fmtClock(s.start)}${hints()?' · Log workout at the bottom when you finish':''}</span></button>`:'';
+    :run?`<button class="wkgo wkon" id="wkJump"><span class="wkl"><span aria-hidden="true">●</span> Workout in progress</span><span class="wknote">Started ${fmtClock(s.start)} · <b id="wkEl">${fmtDur(Date.now()-s.start)}</b>${hints()?' · Log workout at the bottom when you finish':''}</span></button>`:'';
   wLogDraw(s);
 }
+setInterval(()=>{const el=$('wkEl');if(!el)return;const s=session();if(s.start&&!s.ended&&!s.fin)el.textContent=fmtDur(Date.now()-s.start)},15000);
 $('wkStartW').addEventListener('click',e=>{
   if(e.target.closest('#wkGo')){unlock();const s=clone(session());s.start=Date.now();s.mStart=true;s.ended=false;draft=null;put(s);toast('Workout started. Let\'s go.')}
   if(e.target.closest('#wkJump'))$('wLog').scrollIntoView({behavior:'smooth',block:'center'});
@@ -2280,7 +2284,7 @@ function renderProgress(force){
     ${s.feel!=null?`<div class="small" style="color:var(--acc2)">Felt: ${['Rough','Average','Great'][Math.min(2,s.feel)]}</div>`:''}
     ${s.cardio&&s.cardio.ents&&s.cardio.ents.length?s.cardio.ents.map(c=>`<div class="small" style="color:#7fdcec;font-weight:600"><span class="gi gi-run sm" aria-hidden="true"></span>${esc(c.t)} · ${esc(c.min)} min · ${esc(c.eff)}</div>`).join(''):''}
     ${s.hiitLog&&s.hiitLog.length?`${s.hiitLog.map(h=>`<div class="small" style="color:#c79bff;font-weight:600">⚡ HIIT WORKOUT · ${h.of&&h.of!==h.n?h.n+' of '+rnd(h.of):rnd(h.n)} COMPLETED <span class="mute" style="font-weight:400">(${mmss(h.w)} on / ${mmss(h.r)} off)</span></div>`).join('')}`:''}
-    ${s.rest?`<div class="small mute">${s.noshow?'<span style="color:#ff8a8a">No show</span>'+(s.why&&s.why.length?' · '+esc(s.why.join(', ')):''):s.life?'Life happened':''}${s.extras.length?(s.life?' · ':'')+'Extra: '+esc(s.extras.join(', ')):(s.life?'':'Rested')}</div>`:'<ul>'+s.ex.map(e=>`<li class="${e.st==='dn'?'d':e.st==='sk'?'s':''}">${esc(e.n)} ${esc(e.s)}×${esc(e.r)}${e.l?' @ '+esc(e.l):''}${e.sub?' (for '+esc(e.sub)+')':''}</li>`).join('')+'</ul>'}</div>`).join(''):'<p class="mute small">No sessions yet.</p>');
+    ${s.rest?`<div class="small mute">${s.noshow?'<span style="color:#ff8a8a">No show</span>'+(s.why&&s.why.length?' · '+esc(s.why.join(', ')):''):s.life?'Life happened':''}${(()=>{const b=recBits(s);if(s.extras.length)b.push('Extra: '+s.extras.join(', '));return b.length?(s.life?' · ':'')+esc(b.join(' · ')):(s.life?'':'Rested')})()}</div>${s.ex&&s.ex.some(e=>e.st)?'<ul>'+s.ex.filter(e=>e.st).map(e=>`<li class="${e.st==='dn'?'d':'s'}">${esc(e.n)} ${esc(e.s)}×${esc(e.r)}${e.l?' @ '+esc(e.l):''}</li>`).join('')+'</ul>':''}`:'<ul>'+s.ex.map(e=>`<li class="${e.st==='dn'?'d':e.st==='sk'?'s':''}">${esc(e.n)} ${esc(e.s)}×${esc(e.r)}${e.l?' @ '+esc(e.l):''}${e.sub?' (for '+esc(e.sub)+')':''}</li>`).join('')+'</ul>'}</div>`).join(''):'<p class="mute small">No sessions yet.</p>');
   // weight
   const c=cfg(),w=W();$('gVal').value=c.goal||'';$('gDate').value=c.goalDate||'';
   const rev=w.slice().reverse();
@@ -2342,7 +2346,7 @@ function renderGrid(){
     if(d>T){tr+='<i class="f"></i>';fd+='<i class="f"></i>';mo+='<i class="f"></i>';continue}
     const s=items['s-'+d],c=items['c-'+d],p=planDay(d),tt=fmtD(d);
     if(s&&s.done&&!s.rest)tr+=`<i title="${tt}: workout" style="background:var(--acc)"></i>`;
-    else if(s&&s.rest&&s.extras&&s.extras.length)tr+=`<i title="${tt}: active rest" style="background:#8a3a22"></i>`;
+    else if(s&&s.rest&&hasRestExtra(s))tr+=`<i title="${tt}: active rest" style="background:#8a3a22"></i>`;
     else if(p&&d<T)tr+=`<i class="x" title="${tt}: missed"></i>`;else tr+='<i></i>';
     fd+=c&&c.food!=null?`<i title="${tt}: ${esc(FOOD[c.food])}" style="background:${FC[c.food]}"></i>`:'<i></i>';
     mo+=c&&c.mot!=null?`<i title="${tt}: ${esc(MOT[c.mot])}" style="background:${MC[c.mot]}"></i>`:'<i></i>';
@@ -2456,7 +2460,7 @@ function stickerCounts(){
     if(st==='miss'){run=0;m*=.99;missedPrev=true}
     else if(st==='good'){run++;m*=1.01;if(run%7===0)add('s7',d);if(run%30===0)add('s30',d);if(missedPrev&&!s.rest)add('back',d);missedPrev=false;
       if(!s.rest)s.ex.forEach(e=>{if(e.st==='dn'&&e.l&&xt(e)==='str'){if(best[e.n]&&e.l>best[e.n])add('pr',d);if(!best[e.n]||e.l>best[e.n])best[e.n]=e.l}});
-      if(s.rest&&s.extras&&s.extras.length)add('extra',d);
+      if(s.rest&&hasRestExtra(s))add('extra',d);
       if(s.start&&s.end&&!s.rest){const lm=limitFor(d);if(lm!=null){const e=new Date(s.end);if(e.getHours()*60+e.getMinutes()<=lm)add('clock',d)}}}
     if(s&&s.cardio&&s.cardio.ents&&s.cardio.ents.length)W0.card++;
     if(m>=2&&!dblDone){dblDone=true;add('dbl',d)}
@@ -2667,7 +2671,7 @@ function editDay(d){
   openSheet(`<div class="edhd"><button class="ghost" id="edX">Cancel</button><div style="text-align:center"><h2 style="font-size:20px">Edit ${esc(nice)}</h2><div class="small mute">${esc(s?s.name:'')}</div></div><button class="ghost" id="edOk" style="color:var(--acc);font-weight:800">Save</button></div>
    ${ex?`<div class="eds">Workout</div>${ex}`:''}
    ${s&&!s.rest&&s.start?`<div class="row" style="margin-top:6px"><div><label for="edS">Start</label><input id="edS" type="time" value="${tm(s.start)}"></div><div><label for="edE">End</label><input id="edE" type="time" value="${tm(s.end)}"></div></div>`:''}
-   ${s&&s.rest?`<div class="eds">Day</div><p class="small mute">${esc(s.name)}${s.extras&&s.extras.length?' · '+esc(s.extras.join(', ')):''}</p>`:''}
+   ${s&&s.rest?`<div class="eds">Day</div><p class="small mute">${esc([s.name,...recBits(s),...(s.extras||[])].join(' · '))}</p>`:''}
    ${cents.length?`<div class="eds">Cardio</div>${cents.map((e,i)=>`<div class="edr"><span>${esc(e.t)}</span><label class="edf" style="max-width:90px"><span>Minutes</span><input type="number" inputmode="numeric" min="0" data-cm="${i}" value="${esc(e.min)}"></label><button type="button" class="edrm" data-crm2="${i}" aria-label="Delete ${esc(e.t)}">✕</button></div>`).join('')}`:''}
    <div class="eds">Weigh-in</div><div class="edr"><label class="edf" style="flex:1"><span>lb</span><input id="edW" type="number" inputmode="decimal" step="0.1" min="0" value="${w?esc(w.w):''}" placeholder="No weigh-in"></label>${w?'<button type="button" class="edrm" id="edWx" aria-label="Delete weigh-in">✕</button>':''}</div>
    <div class="eds">Mindset</div>
@@ -3473,7 +3477,7 @@ function bkCsv(){
   const all=Object.values(items).filter(x=>x&&x.d).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   for(const it of all){
     if(it.k==='s'){
-      if(it.rest)rows.push([it.d,it.noshow?'No show':it.life?'Life happened':'Rest day',it.name||'',(it.extras||[]).join(' + '),it.done?'Logged':'']);
+      if(it.rest)rows.push([it.d,it.noshow?'No show':it.life?'Life happened':'Rest day',it.name||'',recBits(it).concat(it.extras||[]).join(' + '),it.done?'Logged':'']);
       else for(const e of it.ex||[])rows.push([it.d,'Exercise',e.n,exLine(e),e.st==='dn'?'Done':e.st==='sk'?'Skipped'+(e.why?' ('+e.why+')':''):'']);
       for(const c of (it.cardio&&it.cardio.ents)||[])rows.push([it.d,'Cardio',c.t,c.min+' min'+(c.a?' · '+c.a:'')+(c.b?' · '+c.b+'% incline':''),c.eff||'']);
       if(!it.rest&&it.start&&it.end)rows.push([it.d,'Workout time',it.name||'',fmtDur(it.end-it.start),'']);
