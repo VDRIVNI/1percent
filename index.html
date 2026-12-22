@@ -955,6 +955,11 @@ button[data-cog]:active .gi-cog{transform:scale(.92)}
 .cwt{margin-top:14px;width:100%;min-height:48px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--acc) 70%,transparent);background:transparent;color:var(--acc);font-weight:700;font-size:16px}
 .cwb{margin-top:8px;background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;min-height:40px}
 
+.cwu button.sel{background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}
+.cwu button.sel::before{content:'\2713 ';color:var(--acc);font-weight:800}
+.cwadd{margin-top:16px;width:100%;min-height:52px;border-radius:16px;border:0;background:var(--acc);color:#111;font-weight:800;font-size:17px}
+.cwadd.off{background:rgba(255,255,255,.08);color:var(--mute)}
+
 </style>
 </head>
 <body>
@@ -1017,7 +1022,7 @@ button[data-cog]:active .gi-cog{transform:scale(.92)}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Your chain</h2><span class="small mute">last 4 weeks</span></div>
     <div class="tad" id="tad"></div>
     <svg id="chain" viewBox="0 0 340 150" role="img" aria-label="Chain of links for the last 28 days"></svg>
-    <div class="legend small mute"><span><i style="width:14px;height:8px;border:2.5px solid var(--acc);border-radius:6px;background:none"></i>Good day</span><span><i style="width:14px;height:8px;border:2.5px solid var(--gold);border-radius:6px;background:rgba(255,194,77,.25)"></i>Turnaround</span><span><i style="width:14px;height:8px;border:2px dashed #4a5163;border-radius:6px;background:none"></i>Missed</span><span><i style="width:14px;height:8px;border:2.5px solid #4fd1b8;border-radius:6px;background:none"></i>Active rest</span><span><i style="width:14px;height:8px;border:2.5px solid #5f8fbf;border-radius:6px;background:none"></i>Life happened</span><span><i style="width:14px;height:8px;border:2.5px solid #e04848;border-radius:6px;background:none"></i>No show</span><span><i style="width:14px;height:8px;border:1.5px solid #2c3038;border-radius:6px;background:none"></i>Off day</span></div>
+    <div class="legend small mute"><span><i style="width:14px;height:8px;border:2.5px solid var(--acc);border-radius:6px;background:none"></i>Good day</span><span><i style="width:14px;height:8px;border:2.5px solid var(--gold);border-radius:6px;background:rgba(255,194,77,.25)"></i>Turnaround</span><span><i style="width:14px;height:8px;border:2px dashed #4a5163;border-radius:6px;background:none"></i>Missed</span><span><i style="width:14px;height:8px;border:2.5px solid #5f8fbf;border-radius:6px;background:none"></i>Life happened</span><span><i style="width:14px;height:8px;border:2.5px solid #e04848;border-radius:6px;background:none"></i>No show</span><span><i style="width:14px;height:8px;border:1.5px solid #2c3038;border-radius:6px;background:none"></i>Off day</span></div>
   </div>
   <div class="card">
     <h2>Last 12 weeks</h2>
@@ -1814,7 +1819,7 @@ function renderChain(){
   $('tad').htm=`<b>${n}</b><span><b style="font-family:inherit;font-size:15px;color:var(--ink)">turnaround${n===1?'':'s'} this year</b><br><span class="mute small">${n?'Rough days you showed up anyway. Last one: '+esc(fmtD(last)):'Rough days you still show up count here.'}</span></span>`;
   const st=mon(addD(T,-21)),W=46,H=24,gx=44;let h='',g='';
   for(let i=0;i<28;i++){const d=addD(st,i),k=dayKind(d),r=Math.floor(i/7),c=i%7,x=6+c*gx+(r%2?14:0),y=10+r*34;
-    const col={T:'#ffc24d',G:'var(--acc)',R:'#4fd1b8',M:'#4a5163',o:'#2c3038',p:'var(--acc2)',f:'#1f2229',L:'#5f8fbf',N:'#e04848'}[k];
+    const col={T:'#ffc24d',G:'var(--acc)',R:'var(--acc)',M:'#4a5163',o:'#2c3038',p:'var(--acc2)',f:'#1f2229',L:'#5f8fbf',N:'#e04848'}[k];
     const extra=k==='M'?'stroke-dasharray="4 4"':k==='p'?'stroke-dasharray="2 4"':'';
     if(k==='T')g+=`<rect class="tgh" x="${x}" y="${y}" width="${W}" height="${H}" rx="12" fill="none" stroke="#ffc24d" stroke-width="7" filter="url(#gGlow)"/>`;
     h+=`<rect class="lk${k==='T'?' tg':''}" style="animation-delay:${(i*.035).toFixed(3)}s" x="${x}" y="${y}" width="${W}" height="${H}" rx="12" fill="${k==='T'?'#4a3410':'none'}" stroke="${col}" stroke-width="${k==='T'?4:k==='o'||k==='f'?1.5:3.5}" ${extra}><title>${esc(fmtD(d))}: ${({T:'Turnaround',G:'Good day',R:'Active rest',M:'Missed',o:'Off day',p:'Today',f:'',L:'Life happened',N:'No show'})[k]}</title></rect>`;}
@@ -2012,7 +2017,8 @@ $('restCard').addEventListener('click',e=>{
   const s=session();
   if(e.target.closest('#rCog')){$('cog').click();return}
   if(e.target.closest('#cwGo')){cwOpen();return}
-  {const u=e.target.closest('[data-cwu]');if(u){cwAdd(u.dataset.cwu);return}}
+  {const u=e.target.closest('[data-cwu]');if(u){const n=u.dataset.cwu;CW_SEL.has(n)?CW_SEL.delete(n):CW_SEL.add(n);cwSync();try{hapTick()}catch(e){}return}}
+  if(e.target.closest('#cwAddSel')){cwAddSel();return}
   if(e.target.closest('#cwType')){$('addEx').click();return}
   if(e.target.closest('#cwBack')){cwBack();return}
   if(e.target.closest('#cuH')){CU_OPEN=!CU_OPEN;const c=e.target.closest('.cup');c.classList.toggle('open',CU_OPEN);e.target.closest('#cuH').setAttribute('aria-expanded',CU_OPEN);return}
@@ -2229,9 +2235,13 @@ function cwUsuals(){const c={};S().forEach(x=>(x.ex||[]).forEach(e=>{if(e.st==='
   const top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,8);
   if(top.length<8)prog().days.forEach(d=>d.ex.forEach(e=>{if(top.length<8&&!top.includes(e.n)&&xt(e)!=='cardio')top.push(e.n)}));
   CW_ALWAYS.forEach(n=>{if(!top.some(t=>t.toLowerCase()===n.toLowerCase()))top.push(n)});return top}
-function cwEmptyHtml(){const have=new Set(session().ex.map(e=>e.n));
+let CW_SEL=new Set();
+function cwSync(){const n=CW_SEL.size,b=$('cwAddSel');document.querySelectorAll('#restCard [data-cwu]').forEach(x=>{const on=CW_SEL.has(x.dataset.cwu);x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});if(b){b.disabled=!n;b.classList.toggle('off',!n);b.textContent=n?'Add '+n+' exercise'+(n===1?'':'s'):'Pick exercises to add'}}
+function cwAddSel(){if(!CW_SEL.size)return;const s=clone(session()),k=CW_SEL.size;CW_SEL.forEach(n=>s.ex.push({...cwTemplate(n),st:null,added:true}));CW_SEL=new Set();commit(s);try{hapTick()}catch(e){}toast('Added '+k+' exercise'+(k===1?'':'s'))}
+function cwEmptyHtml(){const have=new Set(session().ex.map(e=>e.n));CW_SEL.forEach(n=>{if(have.has(n))CW_SEL.delete(n)});const nSel=CW_SEL.size;
   return`<div class="card cwe"><div class="cwi" aria-hidden="true">+</div><div class="cwh">Build today's workout</div><div class="cwn">Add what you're doing. Weights fill in from your history.</div>
-  <div class="cwk">Your usuals · tap to add</div><div class="cwu">${cwUsuals().filter(n=>!have.has(n)).map(n=>`<button data-cwu="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>
+  <div class="cwk">Your usuals · tap to select</div><div class="cwu">${cwUsuals().filter(n=>!have.has(n)).map(n=>`<button data-cwu="${esc(n)}" class="${CW_SEL.has(n)?'sel':''}" aria-pressed="${CW_SEL.has(n)}">${esc(n)}</button>`).join('')}</div>
+  <button class="cwadd${nSel?'':' off'}" id="cwAddSel"${nSel?'':' disabled'}>${nSel?'Add '+nSel+' exercise'+(nSel===1?'':'s'):'Pick exercises to add'}</button>
   <button class="cwt" id="cwType">+ Type an exercise</button><button class="cwb" id="cwBack">Back to rest day</button></div>`}
 function cwTemplate(n){const lo=n.toLowerCase();let e=null;
   prog().days.forEach(d=>d.ex.forEach(x=>{if(!e&&x.n.toLowerCase()===lo)e=x}));
@@ -2239,9 +2249,9 @@ function cwTemplate(n){const lo=n.toLowerCase();let e=null;
   const t=e?xt(e):guessT(n),lb=lastLb(n)||(e&&e.l)||0;
   return t==='hold'?{n,t,s:e?e.s:3,r:e?e.r:30,l:0}:{n,t,s:e?e.s:3,r:e?e.r:10,l:lb}}
 function cwAdd(n){const s=clone(session());s.ex.push({...cwTemplate(n),st:null,added:true});commit(s);try{hapTick()}catch(e){}}
-function cwStart(){const old=items['s-'+T],s=mk(null);Object.assign(s,{rest:false,custom:true,name:'Custom workout',dayId:'custom'});
+function cwStart(){CW_SEL=new Set();const old=items['s-'+T],s=mk(null);Object.assign(s,{rest:false,custom:true,name:'Custom workout',dayId:'custom'});
   put(s);openI=-1;toast('Custom workout. Add what you\'re doing.')}
-function cwBack(){const s=session();if(items[s.id])drop(s.id);draft=null;render();toast('Back to rest day')}
+function cwBack(){CW_SEL=new Set();const s=session();if(items[s.id])drop(s.id);draft=null;render();toast('Back to rest day')}
 function cwPick(id){const sel=$('daySel');sel.value=id;sel.dispatchEvent(new Event('change'))}
 let cwWired=false;
 function cwOpen(){let p=$('cwPop');
