@@ -1017,7 +1017,7 @@ button[data-cog]:active .gi-cog{transform:scale(.92)}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Your chain</h2><span class="small mute">last 4 weeks</span></div>
     <div class="tad" id="tad"></div>
     <svg id="chain" viewBox="0 0 340 150" role="img" aria-label="Chain of links for the last 28 days"></svg>
-    <div class="legend small mute"><span><i style="width:14px;height:8px;border:2.5px solid var(--acc);border-radius:6px;background:none"></i>Good day</span><span><i style="width:14px;height:8px;border:2.5px solid var(--gold);border-radius:6px;background:rgba(255,194,77,.25)"></i>Turnaround</span><span><i style="width:14px;height:8px;border:2px dashed #4a5163;border-radius:6px;background:none"></i>Missed</span><span><i style="width:14px;height:8px;border:2.5px solid #5f8fbf;border-radius:6px;background:none"></i>Life happened</span><span><i style="width:14px;height:8px;border:2.5px solid #e04848;border-radius:6px;background:none"></i>No show</span><span><i style="width:14px;height:8px;border:1.5px solid #2c3038;border-radius:6px;background:none"></i>Off day</span></div>
+    <div class="legend small mute"><span><i style="width:14px;height:8px;border:2.5px solid var(--acc);border-radius:6px;background:none"></i>Good day</span><span><i style="width:14px;height:8px;border:2.5px solid var(--gold);border-radius:6px;background:rgba(255,194,77,.25)"></i>Turnaround</span><span><i style="width:14px;height:8px;border:2px dashed #4a5163;border-radius:6px;background:none"></i>Missed</span><span><i style="width:14px;height:8px;border:2.5px solid #4fd1b8;border-radius:6px;background:none"></i>Active rest</span><span><i style="width:14px;height:8px;border:2.5px solid #5f8fbf;border-radius:6px;background:none"></i>Life happened</span><span><i style="width:14px;height:8px;border:2.5px solid #e04848;border-radius:6px;background:none"></i>No show</span><span><i style="width:14px;height:8px;border:1.5px solid #2c3038;border-radius:6px;background:none"></i>Off day</span></div>
   </div>
   <div class="card">
     <h2>Last 12 weeks</h2>
@@ -1814,7 +1814,7 @@ function renderChain(){
   $('tad').htm=`<b>${n}</b><span><b style="font-family:inherit;font-size:15px;color:var(--ink)">turnaround${n===1?'':'s'} this year</b><br><span class="mute small">${n?'Rough days you showed up anyway. Last one: '+esc(fmtD(last)):'Rough days you still show up count here.'}</span></span>`;
   const st=mon(addD(T,-21)),W=46,H=24,gx=44;let h='',g='';
   for(let i=0;i<28;i++){const d=addD(st,i),k=dayKind(d),r=Math.floor(i/7),c=i%7,x=6+c*gx+(r%2?14:0),y=10+r*34;
-    const col={T:'#ffc24d',G:'var(--acc)',R:'#a24a2a',M:'#4a5163',o:'#2c3038',p:'var(--acc2)',f:'#1f2229',L:'#5f8fbf',N:'#e04848'}[k];
+    const col={T:'#ffc24d',G:'var(--acc)',R:'#4fd1b8',M:'#4a5163',o:'#2c3038',p:'var(--acc2)',f:'#1f2229',L:'#5f8fbf',N:'#e04848'}[k];
     const extra=k==='M'?'stroke-dasharray="4 4"':k==='p'?'stroke-dasharray="2 4"':'';
     if(k==='T')g+=`<rect class="tgh" x="${x}" y="${y}" width="${W}" height="${H}" rx="12" fill="none" stroke="#ffc24d" stroke-width="7" filter="url(#gGlow)"/>`;
     h+=`<rect class="lk${k==='T'?' tg':''}" style="animation-delay:${(i*.035).toFixed(3)}s" x="${x}" y="${y}" width="${W}" height="${H}" rx="12" fill="${k==='T'?'#4a3410':'none'}" stroke="${col}" stroke-width="${k==='T'?4:k==='o'||k==='f'?1.5:3.5}" ${extra}><title>${esc(fmtD(d))}: ${({T:'Turnaround',G:'Good day',R:'Active rest',M:'Missed',o:'Off day',p:'Today',f:'',L:'Life happened',N:'No show'})[k]}</title></rect>`;}
