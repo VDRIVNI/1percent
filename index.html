@@ -3593,9 +3593,23 @@ async function bkShare(name,type,text){
   if(navigator.canShare&&navigator.canShare({files:[f]})){
     try{await navigator.share({files:[f],title:name});return true}catch(e){if(e&&e.name==='AbortError')return false}
   }
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true;
+  /* no share sheet here (Claude app artifact view blocks downloads): show the text to copy instead of a fake "saved" */
+  return bkText(name,text,f);
 }
+function bkText(name,text,f){return new Promise(res=>{
+  openSheet(`<h2 style="font-size:22px">Copy your ${/\.csv$/.test(name)?'spreadsheet':'backup'}</h2>
+   <p class="small mute" style="margin:6px 0 10px">This view can't save files. Tap Copy, then paste it into Notes or an email to yourself.</p>
+   <textarea id="bkTx" readonly style="width:100%;height:120px;font-size:12px"></textarea>
+   <button class="pri" id="bkCp" style="width:100%;margin-top:12px">Copy</button>
+   <button class="ghost" id="bkDl" style="width:100%;margin-top:6px">Try downloading a file instead</button>
+   <button class="ghost" id="bkCl" style="width:100%;margin-top:6px">Close</button>`);
+  const t=$('bkTx');t.value=text;let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+  $('bkCp').addEventListener('click',async()=>{let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){}
+    if(!ok){t.focus();t.select();t.setSelectionRange(0,text.length);try{ok=document.execCommand('copy')}catch(e){}}
+    if(ok){toast('Copied. Paste it somewhere safe.');closeSheet();fin(true)}else toast('Press and hold the box, Select All, then Copy')});
+  $('bkDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('If nothing downloaded, use Copy.')});
+  $('bkCl').addEventListener('click',()=>{closeSheet();fin(false)});$('dim').addEventListener('click',()=>fin(false),{once:true})})}
 async function bkSave(){if(REAL){toast('Turn off Demo mode first, so you back up your real log.');return}
   const data={app:'1percent',v:1,at:Date.now(),items:Object.values(items).filter(Boolean)};
   const ok=await bkShare('1% Backup '+bkStamp()+'.json','application/json',JSON.stringify(data));
@@ -3640,6 +3654,20 @@ function bkConfirm(b){
    <button class="pri" id="bkYes" style="width:100%;margin-top:16px">Restore</button><button class="ghost" id="bkNo" style="width:100%;margin-top:6px">Cancel</button>`);
   $('bkYes').addEventListener('click',async()=>{closeSheet();await bkApply(b.arr)});$('bkNo').addEventListener('click',closeSheet);
 }
+function bkPaste(){openSheet(`<h2 style="font-size:22px">Paste your backup</h2>
+   <p class="small mute" style="margin:6px 0 10px">Paste the backup text you copied.</p>
+   <textarea id="bkPt" style="width:100%;height:120px;font-size:12px" placeholder="Paste here"></textarea>
+   <button class="pri" id="bkPg" style="width:100%;margin-top:12px">Continue</button>
+   <button class="ghost" id="bkPc" style="width:100%;margin-top:6px">Cancel</button>`);
+  $('bkPc').addEventListener('click',closeSheet);
+  $('bkPg').addEventListener('click',()=>{const b=bkParse($('bkPt').value);if(!b){toast('That isn\'t a 1% backup.');return}closeSheet();setTimeout(()=>bkConfirm(b),350)})}
+function bkRestore(){if(REAL){toast('Turn off Demo mode first.');return}
+  openSheet(`<h2 style="font-size:22px">Restore a backup</h2>
+   <button class="pri" id="bkRf" style="width:100%;margin-top:14px">Choose a backup file</button>
+   <button id="bkRp" style="width:100%;margin-top:8px">Paste copied backup text</button>
+   <button class="ghost" id="bkRc" style="width:100%;margin-top:6px">Cancel</button>`);
+  $('bkRc').addEventListener('click',closeSheet);$('bkRf').addEventListener('click',()=>{closeSheet();bkPick()});
+  $('bkRp').addEventListener('click',()=>{closeSheet();setTimeout(bkPaste,350)})}
 function bkPick(){if(REAL){toast('Turn off Demo mode first.');return}const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';
   i.addEventListener('change',async()=>{const f=i.files&&i.files[0];if(!f)return;const b=bkParse(await f.text());if(!b){toast('That file isn\'t a 1% backup.');return}bkConfirm(b)});i.click()}
 
@@ -3650,7 +3678,7 @@ function bkDraw(){const el=$('bkCard');if(!el)return;const due=bkDue();
    <div class="bkb"><button class="pri" data-bk="save">Save backup</button><button data-bk="restore">Restore</button></div>
    <button class="ghost small" data-bk="csv" style="width:100%;margin-top:6px">Export a spreadsheet (.csv)</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const k=b.dataset.bk;
-  if(k==='save')bkSave();else if(k==='restore')bkPick();else if(k==='csv')bkSaveCsv()});
+  if(k==='save')bkSave();else if(k==='restore')bkRestore();else if(k==='csv')bkSaveCsv()});
 document.addEventListener('change',async e=>{if(e.target.id!=='bkEvery')return;await put({...cfg(),backupEvery:+e.target.value},true);bkDraw()});
 
 </script>
