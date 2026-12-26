@@ -983,6 +983,47 @@ button[data-cog]:active .gi-cog{transform:scale(.92)}
 .tpo .tpbtns button:disabled{opacity:.4}
 .tpo .tpbtns{padding-top:18px}
 
+/* plate calculator */
+.gi-calc{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225%22%20y%3D%222.5%22%20width%3D%2214%22%20height%3D%2219%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M8.5%208h7M8.5%2013h.01M12%2013h.01M15.5%2013h.01M8.5%2017h.01M12%2017h.01M15.5%2017h.01%22/%3E%3C/svg%3E")}
+.stp>span{position:relative;display:block}
+.steps .stp button{min-width:36px}
+.plb{position:absolute;left:calc(50% + 12px);top:-8px;background:none;border:0;padding:0;min-width:40px;height:34px;color:var(--acc);display:flex;align-items:center;justify-content:center}
+.plb .gi{width:18px;height:18px}
+#plDim{position:fixed;inset:0;z-index:88;background:rgba(0,0,0,.5);opacity:0;transition:opacity .3s}
+#plDim.on{opacity:1}
+.plw{justify-content:flex-start}
+.plw .tph{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:17px;color:var(--ink)}
+.plw .tph button{background:none;border:0;color:var(--mute);font-size:20px;min-width:44px;min-height:44px}
+.plsw{margin-top:6px}
+.plbar{display:flex;align-items:center;gap:8px;margin-top:14px}
+.plbar span{color:var(--mute);font-size:14px;margin-right:4px}
+.plbar button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.22);background:none;color:var(--ink);font-weight:700}
+.plbar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plpl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;justify-items:center}
+.plp{position:relative;width:88px;height:88px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:#2a2e37;color:#fff;box-shadow:inset 0 0 0 6px rgba(255,255,255,.12)}
+.plp b{font-family:"Barlow Condensed",sans-serif;font-size:30px}
+.plp i{position:absolute;top:-4px;right:-4px;min-width:26px;height:26px;border-radius:13px;background:var(--acc);color:var(--onacc,#111317);font-style:normal;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.plp.p45{background:#c8452c}.plp.p35{background:#b8892a;color:#111317}.plp.p25{background:#3f7d58}.plp.p10{background:#3d5f9a}.plp.p5{background:#6a4f8f}.plp.p2_5{background:#4a4f5c}
+.plp.p5,.plp.p2_5{width:72px;height:72px}
+.pltot{text-align:center;margin-top:18px}
+.pltot small{display:block;letter-spacing:.2em;color:var(--mute);font-size:13px}
+.pltot strong{font-family:"Barlow Condensed",sans-serif;font-size:76px;line-height:1;color:var(--ink)}
+.pltot em{font-style:normal;font-size:24px;color:var(--mute)}
+.pltot span{display:block;color:var(--mute);font-size:15px}
+.plact{display:flex;gap:10px;margin-top:14px}
+.plact button{flex:1;min-height:48px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);background:none;color:var(--ink);font-weight:700}
+.plact button:disabled,.plw .tpbtns button:disabled{opacity:.35}
+.plin{display:block;margin-top:18px}
+.plin span{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}
+.plin input{width:100%;font-family:"Barlow Condensed",sans-serif;font-size:48px;text-align:center;min-height:72px;border-radius:16px}
+#plRes{margin-top:16px;text-align:center}
+.plhint{color:var(--mute);font-size:15px;margin:6px 0}
+.plside{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.plc{padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.1);color:var(--ink);font-size:20px}
+.plc b{font-family:"Barlow Condensed",sans-serif;font-size:26px}
+.plw .tpbtns{margin-top:auto;padding-top:14px;display:flex}
+.plw .tpbtns button{flex:1}
+
 </style>
 </head>
 <body>
@@ -2018,7 +2059,7 @@ function renderToday(){
     </div>
     ${openI===i&&simple()?`<div class="ed">${e.st?`<div class="undo" style="margin-top:0"><button class="ghost" data-act="reset">↺ Undo ${e.st==='sk'?'skip':'done'}</button></div>`:''}${e.added?`<div class="undo"><button class="ghost" data-act="rm" style="color:var(--red)">Remove from today</button></div>`:''}</div>`:openI===i?`<div class="ed">
       ${e.st==='sk'?`<div class="why"><div class="small mute">Why did you skip it? (optional)</div><div class="chips">${['Back','No time','Equipment','Felt off'].map(w=>`<button data-why="${w}" aria-pressed="${e.why===w}">${w}</button>`).join('')}</div></div>`
-      :`<div class="steps">${XT[xt(e)].f.map(([f,l,v])=>`<div class="stp"><span class="small mute">${l}</span><div><button data-f="${f}" data-v="${-v}" aria-label="Less ${l}">−</button><b>${f==='l'&&isBW(e.n)?(e.l?'+'+n1(e.l):'BW'):esc(n1(e[f]))}</b><button data-f="${f}" data-v="${v}" aria-label="More ${l}">+</button></div></div>`).join('')}</div>${tempoOK(e)?`<button class="tmb" data-act="tempo" aria-label="Tempo timer for ${esc(e.n)}"><i class="gi gi-metro" aria-hidden="true"></i>Tempo timer</button>`:''}
+      :`<div class="steps">${XT[xt(e)].f.map(([f,l,v])=>`<div class="stp"><span class="small mute">${l}${f==='l'&&!isBW(e.n)?`<button type="button" class="plb" data-pl="${i}" aria-label="Plate calculator"><i class="gi gi-calc" aria-hidden="true"></i></button>`:''}</span><div><button data-f="${f}" data-v="${-v}" aria-label="Less ${l}">−</button><b>${f==='l'&&isBW(e.n)?(e.l?'+'+n1(e.l):'BW'):esc(n1(e[f]))}</b><button data-f="${f}" data-v="${v}" aria-label="More ${l}">+</button></div></div>`).join('')}</div>${tempoOK(e)?`<button class="tmb" data-act="tempo" aria-label="Tempo timer for ${esc(e.n)}"><i class="gi gi-metro" aria-hidden="true"></i>Tempo timer</button>`:''}
       ${e.l&&prior&&e.l>prior?`<div class="small" style="color:var(--gold);margin-top:6px">↑ Above your best of ${prior} lb. PR if completed.</div>`:''}`}
       ${e.st?`<div class="undo"><button class="ghost" data-act="reset">↺ Undo ${e.st==='sk'?'skip':'done'}</button></div>`:''}
       ${e.added?`<div class="undo"><button class="ghost" data-act="rm" style="color:var(--red)">Remove from today</button></div>`:''}
@@ -2095,7 +2136,8 @@ list.addEventListener('keydown',e=>{
 const focusRow=i=>{const f=list.querySelector(`.ex[data-i="${i}"] .exfr`);if(f)f.focus()};
 list.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const i=+b.closest('.ex').dataset.i,s=clone(session()),x=s.ex[i];
-  if(b.dataset.f){const f=b.dataset.f;if(!x.t)x.t=xt(x);x[f]=Math.max(0,n1((+x[f]||0)+ +b.dataset.v));commit(s)}
+  if(b.dataset.pl!==undefined)plOpen(i);
+  else if(b.dataset.f){const f=b.dataset.f;if(!x.t)x.t=xt(x);x[f]=Math.max(0,n1((+x[f]||0)+ +b.dataset.v));commit(s)}
   else if(b.dataset.why){x.why=x.why===b.dataset.why?'':b.dataset.why;commit(s)}
   else if(b.dataset.act==='sub')openSub(i);
   else if(b.dataset.act==='tempo')tempoOpen(i);
@@ -2971,6 +3013,60 @@ function tempoDraw(into){if(!TP||!$('tpR'))return;const T=TP.t,L=tpRepLen(),st=T
    :TP.set>=TP.sets?`<button class="p" data-tpa="done">Mark done</button><button data-tpa="close">Close</button>`
    :`<button class="p" data-tpa="next">Next set</button><button data-tpa="close">Close</button>`);
 }
+
+</script>
+<script>
+/* plate calculator: opens from the calculator icon beside the lb stepper */
+const PL_P=[45,35,25,10,5,2.5],PL_BARS=[45,35,25,0];
+let PL=null;
+const plNum=v=>Math.round(v*100)/100;
+function plBar(){try{const b=+localStorage.getItem('plBar');return PL_BARS.includes(b)&&localStorage.getItem('plBar')!==null?b:45}catch(e){return 45}}
+function plTotal(){return PL.bar+2*PL.stack.reduce((a,b)=>a+b,0)}
+/* total -> plates per side, biggest first; rem is what the plates cannot make */
+function plSplit(total,bar){let side=(total-bar)/2,out=[];if(!(side>0))return{out,rem:Math.max(0,total-bar)>0?total-bar:0,ok:total>=bar};
+  for(const p of PL_P){const n=Math.floor(side/p+1e-9);if(n){out.push([p,n]);side=plNum(side-n*p)}}
+  return{out,rem:plNum(side*2),ok:true}}
+function plOpen(i){const s=session(),x=s&&s.ex[i];if(!x)return;
+  PL={i,mode:'p2t',bar:plBar(),stack:[],target:x.l?String(x.l):''};
+  document.querySelectorAll('#plR,#plDim').forEach(n=>n.remove());
+  const dim=document.createElement('div');dim.id='plDim';
+  const o=document.createElement('div');o.id='plR';o.className='tpo plw';o.setAttribute('role','dialog');o.setAttribute('aria-label','Plate calculator');
+  o.innerHTML=`<div class="bgrab" aria-hidden="true"></div>
+   <div class="tph"><span>${esc(x.sub||x.n)}</span><button type="button" id="plX" aria-label="Close">✕</button></div>
+   <div class="seg plsw"><button type="button" data-plm="p2t">Plates to total</button><button type="button" data-plm="t2p">Total to plates</button></div>
+   <div class="plbar"><span>Bar</span>${PL_BARS.map(b=>`<button type="button" data-plb="${b}">${b?b:'None'}</button>`).join('')}</div>
+   <div id="plBody"></div>
+   <div class="tpbtns"><button type="button" class="p" id="plUse">Use</button></div>`;
+  document.body.append(dim,o);
+  o.addEventListener('click',plClick);o.addEventListener('input',plInput);dim.addEventListener('click',plClose);swipeClose(o,plClose);
+  plDraw();requestAnimationFrame(()=>requestAnimationFrame(()=>{o.classList.add('on');dim.classList.add('on')}));
+}
+function plClose(){const o=$('plR'),d=$('plDim');PL=null;if(o){o.classList.remove('on');o.id='';if(d){d.classList.remove('on');d.id=''}setTimeout(()=>{o.remove();if(d)d.remove()},340)}}
+function plClick(ev){const b=ev.target.closest('button');if(!b||!PL)return;
+  if(b.id==='plX')return plClose();
+  if(b.dataset.plm){PL.mode=b.dataset.plm;return plDraw()}
+  if(b.dataset.plb!==undefined){PL.bar=+b.dataset.plb;try{localStorage.setItem('plBar',PL.bar)}catch(e){}return plDraw()}
+  if(b.dataset.plp){PL.stack.push(+b.dataset.plp);hapTick&&hapTick();return plDraw()}
+  if(b.id==='plUndo'){PL.stack.pop();return plDraw()}
+  if(b.id==='plClr'){PL.stack=[];return plDraw()}
+  if(b.id==='plUse'){const t=plVal();if(!(t>0))return;const s=clone(session()),x=s.ex[PL.i];if(!x)return plClose();
+    if(!x.t)x.t=xt(x);x.l=t;plClose();commit(s);toast('Weight set to '+plNum(t)+' lb')}}
+function plInput(ev){if(ev.target.id!=='plT'||!PL)return;PL.target=ev.target.value;plRes()}
+function plVal(){if(PL.mode==='p2t')return plTotal();const t=+PL.target;return t>0?t:0}
+function plRes(){const r=$('plRes');if(r){const t=+PL.target,sp=plSplit(t,PL.bar);
+    r.innerHTML=!(t>0)?'<div class="plhint">Type the weight you want on the bar</div>'
+    :t<PL.bar?`<div class="plhint">That is lighter than the ${PL.bar} lb bar</div>`
+    :`<div class="plhint">Each side</div><div class="plside">${sp.out.length?sp.out.map(([p,n])=>`<span class="plc"><b>${n}</b> × ${p}</span>`).join(''):'<span class="plhint">No plates, just the bar</span>'}</div>${sp.rem?`<div class="plhint">Closest with these plates: ${plNum(t-sp.rem)} lb</div>`:''}`}
+  const u=$('plUse');if(u){const v=PL.mode==='t2p'?Math.max(0,PL.bar>(+PL.target)?0:+PL.target-plSplit(+PL.target,PL.bar).rem):plTotal();u.disabled=!(v>0);u.textContent=v>0?'Use '+plNum(v)+' lb':'Use';PL.use=v}}
+function plDraw(){document.querySelectorAll('#plR [data-plm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.plm===PL.mode));
+  document.querySelectorAll('#plR [data-plb]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.plb===PL.bar));
+  const body=$('plBody');
+  if(PL.mode==='p2t'){const cnt=p=>PL.stack.filter(q=>q===p).length,side=PL.stack.reduce((a,b)=>a+b,0);
+    body.innerHTML=`<div class="plpl">${PL_P.map(p=>`<button type="button" class="plp p${String(p).replace('.','_')}" data-plp="${p}" aria-label="Add a ${p} lb plate to each side"><b>${p}</b>${cnt(p)?`<i>${cnt(p)}</i>`:''}</button>`).join('')}</div>
+     <div class="pltot"><small>TOTAL</small><strong>${plNum(plTotal())}<em> lb</em></strong><span>${PL.bar?PL.bar+' bar':'No bar'}${side?' + 2 × '+plNum(side):''}</span></div>
+     <div class="plact"><button type="button" id="plUndo" ${PL.stack.length?'':'disabled'}>Undo</button><button type="button" id="plClr" ${PL.stack.length?'':'disabled'}>Clear</button></div>`;
+    const u=$('plUse');u.disabled=!(plTotal()>0);u.textContent=plTotal()>0?'Use '+plNum(plTotal())+' lb':'Use'}
+  else{body.innerHTML=`<label class="plin"><span>Total weight, lb</span><input id="plT" type="number" inputmode="decimal" step="any" min="0" value="${esc(PL.target)}" placeholder="155"></label><div id="plRes"></div>`;plRes()}}
 
 </script>
 <script>
